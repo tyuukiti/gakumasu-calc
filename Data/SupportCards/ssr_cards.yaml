@@ -3762,3 +3762,79 @@ support_cards:
     stat: vo
     values: [50, 75, 75, 75, 100]
     value_type: event_param_boost
+- id: SP_SSR_0118
+  name: 次はボクの番や！
+  rarity: SSR
+  type: vo
+  plan: sense
+  tag: skill
+  effects:
+  - trigger: equip
+    stat: vo
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: vo
+    values: [6.5, 7, 7.5, 8, 8.5]
+    value_type: para_bonus
+  - trigger: skill_enhance
+    stat: vo
+    values: [21, 21, 28, 28, 28]
+    value_type: flat
+    max_count: 3
+    condition: 所持しているトラブルカード>=1
+  - trigger: vo_sp_end
+    stat: vo
+    values: [13, 13, 13, 17, 17]
+    value_type: flat
+  - trigger: activity_supply
+    stat: vo
+    values: [12, 12, 12, 12, 17]
+    value_type: flat
+  - trigger: equip
+    stat: vo
+    values: [50, 75, 75, 75, 100]
+    value_type: event_param_boost
+- id: SP_SSR_0119
+  name: 足を引っ張るなよ
+  rarity: SSR
+  type: da
+  plan: anomaly
+  tag: produce_item
+  effects:
+  - trigger: equip
+    stat: da
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: da
+    values: [52, 55, 59, 62, 65]
+    value_type: flat
+  - trigger: equip
+    stat: da
+    values: [14, 14, 21, 21, 21]
+    value_type: sp_rate
+  - trigger: conserve_acquire
+    stat: da
+    values: [11, 11, 11, 11, 16]
+    value_type: flat
+    max_count: 4
+    condition: 所持している温存効果のスキルカード>=8
+  - trigger: activity_supply
+    stat: da
+    values: [9, 9, 9, 12, 12]
+    value_type: flat
+  - trigger: consultation
+    stat: da
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    max_count: 2
+    condition: da>=400
+    description: 協力シューティング (相談選択時・ダンス400以上・プロデュース中2回)
+    source: item
+  - trigger: equip
+    stat: da
+    values: [50, 75, 75, 75, 100]
+    value_type: event_param_boost

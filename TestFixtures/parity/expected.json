@@ -5,11 +5,11 @@
         "SP_SSR_0071",
         "SP_SSR_0097",
         "SP_SSR_0108",
-        "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0115"
+        "SP_SSR_0115",
+        "SP_SSR_0118"
       ],
-      "total": 5498
+      "total": 5530
     },
     {
       "ids": [
@@ -18,9 +18,9 @@
         "SP_SSR_0085",
         "SP_SSR_0108",
         "SP_SSR_0114",
-        "SP_SSR_0115"
+        "SP_SSR_0118"
       ],
-      "total": 5460
+      "total": 5482
     },
     {
       "ids": [
@@ -29,20 +29,20 @@
         "SP_SSR_0085",
         "SP_SSR_0108",
         "SP_SSR_0114",
-        "SP_SSR_0115"
+        "SP_SSR_0118"
       ],
-      "total": 5460
+      "total": 5482
     },
     {
       "ids": [
         "SP_SSR_0071",
         "SP_SSR_0097",
         "SP_SSR_0108",
-        "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0115"
+        "SP_SSR_0115",
+        "SP_SSR_0118"
       ],
-      "total": 5498
+      "total": 5530
     },
     {
       "ids": [
@@ -51,9 +51,9 @@
         "SP_SSR_0110",
         "SP_SSR_0114",
         "SP_SSR_0115",
-        "SP_SSR_0117"
+        "SP_SSR_0118"
       ],
-      "total": 5532
+      "total": 5566
     }
   ],
   "davi": [
@@ -121,9 +121,9 @@
         "SP_SSR_0110",
         "SP_SSR_0114",
         "SP_SSR_0115",
-        "SP_SSR_0117"
+        "SP_SSR_0118"
       ],
-      "total": 5554
+      "total": 5588
     },
     {
       "ids": [
@@ -132,9 +132,9 @@
         "SP_SSR_0110",
         "SP_SSR_0113",
         "SP_SSR_0114",
-        "SP_SSR_0115"
+        "SP_SSR_0118"
       ],
-      "total": 5521
+      "total": 5543
     },
     {
       "ids": [
@@ -143,9 +143,9 @@
         "SP_SSR_0110",
         "SP_SSR_0113",
         "SP_SSR_0114",
-        "SP_SSR_0115"
+        "SP_SSR_0118"
       ],
-      "total": 5521
+      "total": 5543
     },
     {
       "ids": [
@@ -154,9 +154,9 @@
         "SP_SSR_0110",
         "SP_SSR_0114",
         "SP_SSR_0115",
-        "SP_SSR_0117"
+        "SP_SSR_0118"
       ],
-      "total": 5554
+      "total": 5588
     },
     {
       "ids": [
@@ -165,9 +165,9 @@
         "SP_SSR_0110",
         "SP_SSR_0114",
         "SP_SSR_0115",
-        "SP_SSR_0117"
+        "SP_SSR_0118"
       ],
-      "total": 5518
+      "total": 5552
     }
   ],
   "voda_sp_vo2": [
@@ -231,13 +231,13 @@
     {
       "ids": [
         "SP_SSR_0067",
-        "SP_SSR_0077",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3815
+      "total": 3833
     },
     {
       "ids": [
@@ -252,38 +252,38 @@
     },
     {
       "ids": [
-        "SP_SSR_0067",
         "SP_SSR_0078",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3748
+      "total": 3760
     },
     {
       "ids": [
         "SP_SSR_0067",
-        "SP_SSR_0077",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3815
+      "total": 3833
     }
   ],
   "hif_vovi": [
     {
       "ids": [
         "SP_SSR_0067",
-        "SP_SSR_0077",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3815
+      "total": 3833
     },
     {
       "ids": [
@@ -298,25 +298,25 @@
     },
     {
       "ids": [
-        "SP_SSR_0067",
         "SP_SSR_0094",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3790
+      "total": 3802
     },
     {
       "ids": [
         "SP_SSR_0067",
-        "SP_SSR_0077",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3815
+      "total": 3833
     }
   ],
   "hif_davo": [
@@ -506,14 +506,14 @@
   "hif_voda_sp_vo2": [
     {
       "ids": [
-        "SP_SSR_0067",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
         "SP_SSR_0115",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3794
+      "total": 3807
     },
     {
       "ids": [
@@ -539,14 +539,14 @@
     },
     {
       "ids": [
-        "SP_SSR_0067",
         "SP_SSR_0108",
         "SP_SSR_0110",
         "SP_SSR_0114",
         "SP_SSR_0115",
-        "SP_SSR_0117"
+        "SP_SSR_0117",
+        "SP_SSR_0118"
       ],
-      "total": 3794
+      "total": 3807
     }
   ],
   "hif_davi_pouch_hana_robo": [

@@ -2884,3 +2884,44 @@ support_cards:
     stat: vi
     values: [50, 50, 75, 75, 100]
     value_type: event_param_boost
+- id: SP_SR_0085
+  name: ヒーロー参上
+  rarity: SR
+  type: vo
+  plan: anomaly
+  tag: produce_item
+  effects:
+  - trigger: equip
+    stat: vo
+    values: [15, 15, 15, 15, 15]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: vo
+    values: [4.4, 4.9, 5.4, 5.9, 6.4]
+    value_type: para_bonus
+  - trigger: class_end
+    stat: vo
+    values: [3, 5, 5, 5, 5]
+    value_type: flat
+  - trigger: vo_sp_end
+    stat: vo
+    values: [7, 7, 7, 7, 13]
+    value_type: flat
+  - trigger: conserve_acquire
+    stat: vo
+    values: [8, 8, 8, 16, 16]
+    value_type: flat
+    max_count: 4
+    condition: 所持している温存効果のスキルカード>=8
+  - trigger: conserve_acquire
+    stat: vo
+    values: [5, 5, 5, 5, 5]
+    value_type: flat
+    max_count: 2
+    description: 変身ヒーローズ (温存効果のスキルカード獲得時・プロデュース中2回)
+    source: item
+  - trigger: equip
+    stat: vo
+    values: [50, 50, 75, 75, 100]
+    value_type: event_param_boost
