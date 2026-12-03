@@ -1,4 +1,7 @@
-export type InventorySortMode = 'default' | 'rarity' | 'uncap';
+﻿import type { InventoryOwnedFilter, InventorySortMode } from '../../services/inventoryView';
+import { INVENTORY_OWNED_FILTERS } from '../../services/inventoryView';
+
+export type { InventorySortMode };
 
 interface Props {
   filterText: string;
@@ -7,8 +10,8 @@ interface Props {
   setFilterRarity: (v: string) => void;
   filterType: string;
   setFilterType: (v: string) => void;
-  filterOwned: string;
-  setFilterOwned: (v: string) => void;
+  filterOwned: InventoryOwnedFilter;
+  setFilterOwned: (v: InventoryOwnedFilter) => void;
   sortMode: InventorySortMode;
   setSortMode: (v: InventorySortMode) => void;
   unownedLast: boolean;
@@ -47,15 +50,15 @@ export default function InventoryFilters({
           <option value="vo">Vo</option>
           <option value="da">Da</option>
           <option value="vi">Vi</option>
-          <option value="all">As</option>
+          <option value="as">As</option>
         </select>
       </label>
       <label className="flex items-center gap-1 text-sm text-gray-500">
         所持
-        <select value={filterOwned} onChange={e => setFilterOwned(e.target.value)} className={selectClass}>
-          <option value="すべて">すべて</option>
-          <option value="所持">所持</option>
-          <option value="未所持">未所持</option>
+        <select value={filterOwned} onChange={e => setFilterOwned(e.target.value as InventoryOwnedFilter)} className={selectClass}>
+          {INVENTORY_OWNED_FILTERS.map(f => (
+            <option key={f} value={f}>{f}</option>
+          ))}
         </select>
       </label>
       <label className="flex items-center gap-1 text-sm text-gray-500">

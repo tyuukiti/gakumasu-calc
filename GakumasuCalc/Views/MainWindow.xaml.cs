@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -12,8 +11,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// メインタブ切り替え時、初レジェンド/NIA タブに対応する育成プランを固定する。
-    /// HIF タブ (Tag なし) は HifVm を使うため SelectedPlan を変更しない。
+    /// メインタブ切り替え時、開いたタブのシナリオを ViewModel へ伝える。
+    /// 初レジェンド/NIA タブは対応する育成プランに固定され、HIF タブ (Tag なし) は HifVm を使うため
+    /// SelectedPlan を変更しない。イベント回数テンプレートはどのタブでもそのシナリオ向けに切り替わる。
     /// </summary>
     private void OnMainTabChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -22,10 +22,6 @@ public partial class MainWindow : Window
         if (DataContext is not ViewModels.MainViewModel vm) return;
 
         var planId = (tc.SelectedItem as TabItem)?.Tag as string;
-        if (string.IsNullOrEmpty(planId)) return;
-
-        var plan = vm.AvailablePlans.FirstOrDefault(p => p.Id == planId);
-        if (plan != null && !ReferenceEquals(vm.SelectedPlan, plan))
-            vm.SelectedPlan = plan;
+        vm.SelectScenario(string.IsNullOrEmpty(planId) ? ViewModels.MainViewModel.HifScenarioId : planId);
     }
 }

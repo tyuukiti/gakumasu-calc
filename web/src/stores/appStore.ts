@@ -2,7 +2,9 @@
 import type { SupportCard, TrainingPlan, EventCountTemplate, Character, HifPouchDefinition } from '../types/models'
 import type { CardInventoryEntry } from '../types/inventory'
 import { loadSupportCards, loadTrainingPlans, loadEventCountTemplates, loadCharacters, loadHifPouch } from '../services/yamlLoader'
-import { loadInventory } from '../services/inventory'
+import { loadInventory, saveInventory, initializeFromCards } from '../services/inventory'
+import { hasConfirmedInventory, summarizeInventory } from '../services/inventoryCalc'
+import { applyCardState, type BandValue } from '../services/inventoryView'
 import { trackEvent, setUserProperties } from '../utils/analytics'
 
 interface AppState {
@@ -17,9 +19,28 @@ interface AppState {
   error: string | null
   initialize: () => Promise<void>
   setInventory: (inventory: CardInventoryEntry[]) => void
+  /** 所持データを確定する: ストア更新 + localStorage 保存 + ユーザープロパティ同期 */
+  applyInventory: (inventory: CardInventoryEntry[]) => void
+  /** 1 枚の状態を帯の値で更新して確定する (所持管理・編成一覧の両方から使う) */
+  setCardState: (cardId: string, value: BandValue) => void
 }
 
-export const useAppStore = create<AppState>((set) => ({
+function syncInventoryUserProperties(inventory: CardInventoryEntry[], cards: SupportCard[]): void {
+  const owned = inventory.filter(e => e.owned)
+  const avgUncap = owned.length > 0
+    ? +(owned.reduce((s, e) => s + e.uncap, 0) / owned.length).toFixed(1)
+    : 0
+  const summary = summarizeInventory(inventory, cards)
+  setUserProperties({
+    owned_card_count: owned.length,
+    avg_uncap_level: avgUncap,
+    total_card_count: cards.length,
+    confirmed_card_count: summary.owned + summary.unowned,
+    has_inventory: hasConfirmedInventory(inventory, cards),
+  })
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
   cards: [],
   plans: [],
   templates: [],
@@ -42,17 +63,7 @@ export const useAppStore = create<AppState>((set) => ({
       const inventory = loadInventory()
       set({ cards, plans, templates, characters, hifPouch, inventory, isLoading: false })
 
-      // ユーザープロパティ設定
-      const ownedCount = inventory.filter(e => e.owned).length;
-      const avgUncap = ownedCount > 0
-        ? +(inventory.filter(e => e.owned).reduce((s, e) => s + e.uncap, 0) / ownedCount).toFixed(1)
-        : 0;
-      setUserProperties({
-        owned_card_count: ownedCount,
-        avg_uncap_level: avgUncap,
-        total_card_count: cards.length,
-        has_inventory: ownedCount > 0,
-      });
+      syncInventoryUserProperties(inventory, cards)
 
       trackEvent('data_load_completed', {
         load_time_ms: Date.now() - startTime,
@@ -67,4 +78,17 @@ export const useAppStore = create<AppState>((set) => ({
   },
 
   setInventory: (inventory) => set({ inventory }),
+
+  applyInventory: (inventory) => {
+    set({ inventory })
+    saveInventory(inventory)
+    syncInventoryUserProperties(inventory, get().cards)
+  },
+
+  setCardState: (cardId, value) => {
+    const { cards, inventory } = get()
+    const entries = initializeFromCards(cards, inventory)
+    const next = entries.map(e => (e.card_id === cardId ? applyCardState(e, value) : e))
+    get().applyInventory(next)
+  },
 }))

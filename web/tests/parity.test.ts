@@ -39,4 +39,15 @@ describe('L4: クロス実装パリティ (TS基準)', () => {
       expect(actual[sc.id]?.length ?? 0).toBeGreaterThan(0);
     }
   });
+
+  it('「所持カードで計算」ON でも確認済み 0 件なら全カード理論値と同じ結果', () => {
+    expect(actual['voda_inv_unknown']).toEqual(actual['voda']);
+    expect(actual['hif_davo_inv_unknown']).toEqual(actual['hif_davo']);
+  });
+
+  it('所持データ混在のシナリオは所持モード (レンタル 1 枚) で計算される', () => {
+    for (const id of ['voda_inv_mixed', 'hif_davo_inv_mixed']) {
+      expect(actual[id].every((p) => p.rental !== null)).toBe(true);
+    }
+  });
 });

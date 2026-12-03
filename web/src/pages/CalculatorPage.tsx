@@ -38,14 +38,18 @@ export default function CalculatorPage({ fixedPlanId, heading }: CalculatorPageP
     deckResults,
     errorMessage,
     setSelectedPlanId,
+    ensureDefaultTemplate,
     selectedPlanId,
     applySharedResult,
   } = useCalcStore();
 
-  // タブでプランを固定する場合、マウント時/タブ切替時に選択プランを設定する
+  // タブでプランを固定する場合、マウント時/タブ切替時に選択プランを設定する。
+  // イベント回数がこのシナリオ向けでなければ、既定のテンプレート (プルダウンの先頭) も適用する
   useEffect(() => {
-    if (fixedPlanId) setSelectedPlanId(fixedPlanId);
-  }, [fixedPlanId, setSelectedPlanId]);
+    if (!fixedPlanId) return;
+    setSelectedPlanId(fixedPlanId);
+    ensureDefaultTemplate(fixedPlanId);
+  }, [fixedPlanId, setSelectedPlanId, ensureDefaultTemplate]);
 
   const planId = fixedPlanId ?? selectedPlanId;
   const isSchedulePlan = SCHEDULE_PLAN_IDS.has(planId);

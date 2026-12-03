@@ -1,6 +1,7 @@
 import type { useCalcStore } from '../stores/calcStore';
 import { SCHEDULE_PLAN_IDS, computeNiaAuditionGain, type ScheduleChoice } from '../stores/calcStore';
 import type { useAppStore } from '../stores/appStore';
+import { summarizeInventory } from './inventoryCalc';
 import type { useHifStore } from '../stores/hifStore';
 import { buildHifTurnChoices } from '../stores/hifStore';
 import { applyCharacterToggles } from '../services/characterBonus';
@@ -218,6 +219,14 @@ function appendNiaAudition(
  * 現在の計算設定・選択編成・計算結果を、問題報告用の平文レポートにまとめる。
  * 計算未実行でも設定だけはダンプできる。
  */
+/** 「所持カードで計算」の設定行。ON のときは所持 / 未所持 / 未確認の枚数を添える */
+export function ownedModeLine(calc: CalcSnapshot, app: AppSnapshot): string {
+  if (!calc.ownedOnly) return '所持カードで計算: OFF';
+  const s = summarizeInventory(app.inventory, app.cards);
+  if (!s.anyConfirmed) return '所持カードで計算: ON (確認済みなし→全カード4凸)';
+  return `所持カードで計算: ON (所持 ${s.owned} / 未所持 ${s.unowned} / 未確認 ${s.unknown})`;
+}
+
 export function buildDiagnosticReport(calc: CalcSnapshot, app: AppSnapshot): string {
   const lines: string[] = [];
   lines.push('=== 学マス計算ツール 診断情報 ===');
@@ -233,7 +242,7 @@ export function buildDiagnosticReport(calc: CalcSnapshot, app: AppSnapshot): str
     lines.push(`ロール: Vo=${calc.voRole} / Da=${calc.daRole} / Vi=${calc.viRole}`);
   }
   lines.push(`SP回数: Vo=${calc.voSpCount} / Da=${calc.daSpCount} / Vi=${calc.viSpCount}`);
-  lines.push(`所持カードのみ: ${calc.ownedOnly ? 'ON' : 'OFF'}`);
+  lines.push(ownedModeLine(calc, app));
   lines.push(`コンテストモード: ${calc.contestMode ? 'ON' : 'OFF'}`);
 
   const character = calc.selectedCharacterId
@@ -293,7 +302,7 @@ export function buildHifDiagnosticReport(
   lines.push('モード: HIF (Hatsuboshi IDOL FESTIVAL)');
   lines.push(`プランタイプ: ${PLAN_TYPE_LABELS[calc.selectedPlanType] ?? calc.selectedPlanType}`);
   lines.push(`SP回数: Vo=${calc.voSpCount} / Da=${calc.daSpCount} / Vi=${calc.viSpCount}`);
-  lines.push(`所持カードのみ: ${calc.ownedOnly ? 'ON' : 'OFF'}`);
+  lines.push(ownedModeLine(calc, app));
   lines.push(`コンテストモード: ${calc.contestMode ? 'ON' : 'OFF'}`);
 
   const character = calc.selectedCharacterId

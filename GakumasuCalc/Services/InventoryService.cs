@@ -31,12 +31,13 @@ public class InventoryService
 
         var yaml = File.ReadAllText(_inventoryPath, Encoding.UTF8);
         var file = _deserializer.Deserialize<CardInventoryFile>(yaml);
-        return file?.Inventory ?? new List<CardInventoryEntry>();
+        // 旧形式 (confirmed 無し) は Normalize の移行規則で 3 状態に変換する
+        return InventoryCalcService.Normalize(file?.Inventory);
     }
 
     public void Save(List<CardInventoryEntry> entries)
     {
-        var file = new CardInventoryFile { Inventory = entries };
+        var file = new CardInventoryFile { Inventory = InventoryCalcService.Normalize(entries) };
         var yaml = _serializer.Serialize(file);
         var dir = Path.GetDirectoryName(_inventoryPath);
         if (!string.IsNullOrEmpty(dir))
@@ -45,7 +46,7 @@ public class InventoryService
     }
 
     /// <summary>
-    /// 全カードリストからインベントリを初期化（未登録カードを未所持で追加）
+    /// 全カードリストからインベントリを初期化（未登録カードを未確認で追加）
     /// </summary>
     public List<CardInventoryEntry> InitializeFromCards(
         List<SupportCard> allCards, List<CardInventoryEntry> existing)
@@ -62,7 +63,8 @@ public class InventoryService
                 {
                     CardId = card.Id,
                     Owned = false,
-                    Uncap = 4
+                    Uncap = 4,
+                    Confirmed = false
                 });
         }
 

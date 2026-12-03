@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useAppStore } from '../stores/appStore';
 import { useHifStore } from '../stores/hifStore';
+import { useCalcStore } from '../stores/calcStore';
 import { trackEvent } from '../utils/analytics';
 import ScheduleConfig from '../components/hif/ScheduleConfig';
 import HifBulkSettings from '../components/hif/HifBulkSettings';
@@ -35,6 +36,13 @@ export default function HifPage() {
   useEffect(() => {
     trackEvent('hif_page_viewed');
   }, []);
+
+  // イベント回数が HIF 向けでなければ、既定のテンプレート (プルダウンの先頭) を適用する。
+  // 共有 URL の復元より先に走らせる (復元された回数を上書きしないため、この effect を先に置く)
+  const ensureDefaultTemplate = useCalcStore((s) => s.ensureDefaultTemplate);
+  useEffect(() => {
+    ensureDefaultTemplate('hif');
+  }, [ensureDefaultTemplate]);
 
   // 共有 URL (#s=...) で開かれた場合は共有元の結果を復元して表示する
   const shareError = useSharedResultFromUrl('hif', applySharedResult);

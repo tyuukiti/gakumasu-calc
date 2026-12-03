@@ -1,13 +1,4 @@
-import type { ReactNode } from 'react';
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="bg-white rounded-lg p-4 shadow-sm">
-      <h3 className="font-bold text-base mb-2 text-gray-800">{title}</h3>
-      {children}
-    </section>
-  );
-}
+﻿import Section from '../components/Section';
 
 export default function UsagePage() {
   return (
@@ -29,6 +20,15 @@ export default function UsagePage() {
           <li><span className="font-semibold">「計算実行」</span>ボタンを押す</li>
           <li><span className="font-semibold">到達ステータス・編成パターン・週別内訳</span>が表示される</li>
         </ol>
+      </Section>
+
+      <Section title="所持カードで計算">
+        <p className="text-sm text-gray-700 leading-relaxed">
+          「所持管理」で各カードを<span className="font-semibold">未 / 0〜4凸</span>で申告すると、その手持ちで最適編成を計算します。
+          未確認（未申告）のカードは完凸所持として扱われ、結果の編成には「未確認」バッジが付きます。
+          編成一覧の帯からその場で申告すると自動で再計算されるので、持っていないカードや凸の違うカードを順に直していけば自分の編成になります。
+          チェックをオフにすると全カード完凸の理論値になります。
+        </p>
       </Section>
 
       <Section title="コンテストモード">

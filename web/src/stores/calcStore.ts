@@ -22,6 +22,7 @@ import type { PlanType, RoleType, ActionType } from '../types/enums';
 import type { CalculationResult, DeckResult } from '../types/results';
 import type { CardInventoryEntry } from '../types/inventory';
 import { useAppStore } from './appStore';
+import { buildCardSelectionInputs, buildUncapLevels } from '../services/inventoryCalc';
 import { selectMultiplePatterns, selectMultiplePatternsHif } from '../services/cardScoring';
 import { calculate } from '../services/statusCalculation';
 import { applyCharacterToggles } from '../services/characterBonus';
@@ -29,6 +30,7 @@ import { trackEvent, startTimer, endTimer, incrementCounter, trackFunnelStep } f
 import type { SharePayload, SharePayloadCalc, ShareViewInfo } from '../services/shareState';
 import { clearShareHashFromUrl } from '../services/shareState';
 import { buildFixedDeckResult, resolveSharedDeck } from '../services/fixedDeck';
+import { defaultEventTemplate } from '../services/eventTemplates';
 
 /** 必須カードの最大登録枚数。デッキ全6枠を固定し、決め打ち編成の最終パラメータを直接評価する使い方も許容する */
 export const MAX_REQUIRED_CARDS = 6;
@@ -208,6 +210,13 @@ export interface HifConditionCalcFields {
   selectedCharacterId: string | null;
 }
 
+/** シナリオごとに控えるイベント回数の状態。育成タイプが変わっていたら復元せず既定テンプレートを使う */
+interface EventCountSnapshot {
+  planType: PlanType;
+  templateName: string | null;
+  counts: AdditionalCounts;
+}
+
 interface CalcState {
   selectedPlanId: string;
   selectedPlanType: PlanType;
@@ -219,6 +228,16 @@ interface CalcState {
   viSpCount: number;
   additionalCounts: AdditionalCounts;
   selectedTemplateName: string | null;
+  /**
+   * イベント回数・テンプレート選択がどのシナリオ (plan_id) 向けに設定されているか (null=未設定)。
+   * calcStore は全タブ共有なので、タブを開いたときにここと違えばそのシナリオの既定テンプレートを適用する。
+   */
+  eventTemplatePlanId: string | null;
+  /**
+   * いま開いていないシナリオのイベント回数・テンプレート選択の控え (plan_id → 状態)。
+   * 別シナリオのタブへ移るときに控え、戻ったときに復元する (既定テンプレートで上書きしない)。
+   */
+  eventCountsByPlan: Record<string, EventCountSnapshot>;
   ownedOnly: boolean;
   contestMode: boolean;
   requiredCardIds: string[];
@@ -275,6 +294,12 @@ interface CalcState {
   setSpCount: (stat: 'vo' | 'da' | 'vi', count: number) => void;
   setAdditionalCount: (key: string, value: number) => void;
   applyTemplate: (template: EventCountTemplate) => void;
+  /**
+   * シナリオのタブを開いたときに呼ぶ。イベント回数がまだそのシナリオ向けでなければ切り替える:
+   * 前に開いたときの状態が (同じ育成タイプで) 控えてあれば復元し、無ければシナリオ×育成タイプに合う
+   * テンプレートの先頭を適用する。同じシナリオのままなら何もしない (手で変えた回数を保つ)。
+   */
+  ensureDefaultTemplate: (planId: string) => void;
   setOwnedOnly: (v: boolean) => void;
   setContestMode: (v: boolean) => void;
   addRequiredCard: (cardId: string) => void;
@@ -341,47 +366,13 @@ interface CalcState {
   setNiaAuditionTier: (week: number, tierName: string) => void;
 }
 
-function getCandidateCards(
-  allCards: SupportCard[],
-  inventory: CardInventoryEntry[],
-  ownedOnly: boolean,
-  contestMode: boolean,
-): SupportCard[] {
-  let cards = allCards;
-  if (ownedOnly) {
-    const ownedIds = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
-    cards = cards.filter((c) => ownedIds.has(c.id));
-  }
-  if (contestMode) {
-    cards = cards.filter((c) => c.tag !== 'skill' && c.tag !== 'exam_item');
-  }
-  return cards;
-}
-
-function buildUncapLevels(
-  allCards: SupportCard[],
-  inventory: CardInventoryEntry[],
-  ownedOnly: boolean,
-): Record<string, number> {
-  if (ownedOnly) {
-    const levels: Record<string, number> = {};
-    for (const e of inventory) {
-      levels[e.card_id] = e.uncap;
-    }
-    return levels;
-  }
-  const levels: Record<string, number> = {};
-  for (const c of allCards) {
-    levels[c.id] = 4;
-  }
-  return levels;
-}
-
 interface CardSelectionContext {
   candidateCards: SupportCard[];
   uncapLevels: Record<string, number>;
   rentalPool?: SupportCard[];
   requiredCardIds?: string[];
+  /** ownedOnly かつ確認済みが 1 件以上 (所持モードで計算した) */
+  effectiveOwnedOnly: boolean;
 }
 
 /**
@@ -393,15 +384,15 @@ function prepareCardSelectionContext(
   allCards: SupportCard[],
   inventory: CardInventoryEntry[],
 ): { ctx?: CardSelectionContext; error?: string } {
-  let candidateCards = getCandidateCards(allCards, inventory, state.ownedOnly, state.contestMode);
-  const uncapLevels = buildUncapLevels(allCards, inventory, state.ownedOnly);
-
-  let rentalPool: SupportCard[] | undefined;
-  if (state.ownedOnly) {
-    rentalPool = state.contestMode
-      ? allCards.filter((c) => c.tag !== 'skill' && c.tag !== 'exam_item')
-      : allCards;
-  }
+  // 所持データ (3状態) から候補・凸・レンタルプールを構築。確認済みが 0 件なら全カード理論値と同じ経路
+  const inputs = buildCardSelectionInputs({
+    allCards,
+    inventory,
+    ownedOnly: state.ownedOnly,
+    contestMode: state.contestMode,
+  });
+  let { candidateCards, rentalPool } = inputs;
+  const { uncapLevels, ownedIdSet, effectiveOwnedOnly } = inputs;
 
   if (state.excludedCardIds.length > 0) {
     const excludedSet = new Set(state.excludedCardIds);
@@ -413,8 +404,7 @@ function prepareCardSelectionContext(
   if (requiredCardIds != null) {
     const requiredIdSet = new Set(requiredCardIds);
     const candidateIdSet = new Set(candidateCards.map((c) => c.id));
-    if (state.ownedOnly) {
-      const ownedIdSet = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
+    if (effectiveOwnedOnly) {
       for (const card of allCards) {
         if (requiredIdSet.has(card.id) && ownedIdSet.has(card.id) && !candidateIdSet.has(card.id)) {
           candidateCards.push(card);
@@ -433,15 +423,14 @@ function prepareCardSelectionContext(
     }
   }
 
-  if (requiredCardIds != null && state.ownedOnly) {
-    const ownedIds = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
-    const notOwnedCount = requiredCardIds.filter((id) => !ownedIds.has(id)).length;
+  if (requiredCardIds != null && effectiveOwnedOnly) {
+    const notOwnedCount = requiredCardIds.filter((id) => !ownedIdSet.has(id)).length;
     if (notOwnedCount > 1) {
       return { error: '未所持の必須カードは最大1枚です（レンタル枠使用）' };
     }
   }
 
-  return { ctx: { candidateCards, uncapLevels, rentalPool, requiredCardIds } };
+  return { ctx: { candidateCards, uncapLevels, rentalPool, requiredCardIds, effectiveOwnedOnly } };
 }
 
 /**
@@ -869,6 +858,17 @@ const initialSelectedCharacterId =
 const initialUncap3BonusByChar = loadBoolMap(UNCAP3_BONUS_MAP_KEY);
 const initialStep4BonusByChar = loadBoolMap(STEP4_BONUS_MAP_KEY);
 
+/**
+ * シナリオ×現在の育成タイプに合うテンプレートの先頭 (プルダウンの一番上) を適用する。
+ * 合うテンプレートが無ければ、別タイプのテンプレート名が残らないよう選択だけ外す (回数はそのまま)。
+ */
+function applyDefaultTemplateFor(planId: string, get: () => CalcState): void {
+  const state = get();
+  const template = defaultEventTemplate(useAppStore.getState().templates, planId, state.selectedPlanType);
+  if (template) state.applyTemplate(template);
+  else useCalcStore.setState({ selectedTemplateName: null });
+}
+
 export const useCalcStore = create<CalcState>((set, get) => ({
   selectedPlanId: '',
   selectedPlanType: 'sense',
@@ -880,7 +880,10 @@ export const useCalcStore = create<CalcState>((set, get) => ({
   viSpCount: 0,
   additionalCounts: emptyAdditionalCounts(),
   selectedTemplateName: null,
-  ownedOnly: false,
+  eventTemplatePlanId: null,
+  eventCountsByPlan: {},
+  // 既定 ON: 確認済みは申告どおり、未確認は完凸所持扱い。確認済みが無ければ全カード理論値と同じ結果
+  ownedOnly: true,
   contestMode: false,
   requiredCardIds: [],
   excludedCardIds: [],
@@ -918,7 +921,8 @@ export const useCalcStore = create<CalcState>((set, get) => ({
     set({
       ...exit,
       selectedPlanId: id,
-      selectedTemplateName: null,
+      // テンプレート選択とイベント回数はここでは触らない。シナリオが変わったときの切り替え
+      // (離れる側を控える → 戻る側を復元 or 既定テンプレートを適用) は ensureDefaultTemplate が一括で行う
       deckResults: [],
       calculationResult: null,
       calculationResultWithoutCharacter: null,
@@ -927,7 +931,13 @@ export const useCalcStore = create<CalcState>((set, get) => ({
     });
   },
 
-  setSelectedPlanType: (type) => set({ selectedPlanType: type }),
+  setSelectedPlanType: (type) => {
+    const state = get();
+    if (type === state.selectedPlanType) return;
+    set({ selectedPlanType: type });
+    // 育成タイプを変えたら、前のタイプ向けのイベント回数が残らないよう、新しいタイプの既定テンプレートへ切り替える
+    if (state.eventTemplatePlanId) applyDefaultTemplateFor(state.eventTemplatePlanId, get);
+  },
 
   setRole: (stat, role) => {
     switch (stat) {
@@ -1005,6 +1015,36 @@ export const useCalcStore = create<CalcState>((set, get) => ({
       const updates = applySelectedPatternImpl(after, after.selectedPatternIndex);
       set(updates as Partial<CalcState>);
     }
+  },
+
+  ensureDefaultTemplate: (planId) => {
+    const state = get();
+    if (!planId || state.eventTemplatePlanId === planId) return;
+
+    // 離れるシナリオの状態を控える (戻ったときに復元する)
+    const saved = { ...state.eventCountsByPlan };
+    if (state.eventTemplatePlanId) {
+      saved[state.eventTemplatePlanId] = {
+        planType: state.selectedPlanType,
+        templateName: state.selectedTemplateName,
+        counts: { ...state.additionalCounts },
+      };
+    }
+    const restore = saved[planId];
+    delete saved[planId];
+
+    if (restore && restore.planType === state.selectedPlanType) {
+      // 前に開いたときの状態へ戻す。日程は planId ごとに保持済みなので、テンプレートの週の行動は当て直さない
+      set({
+        eventTemplatePlanId: planId,
+        eventCountsByPlan: saved,
+        additionalCounts: { ...restore.counts },
+        selectedTemplateName: restore.templateName,
+      });
+      return;
+    }
+    set({ eventTemplatePlanId: planId, eventCountsByPlan: saved });
+    applyDefaultTemplateFor(planId, get);
   },
 
   setOwnedOnly: (v) => set({ ownedOnly: v }),
@@ -1676,6 +1716,7 @@ export const useCalcStore = create<CalcState>((set, get) => ({
           schedule_filled: turnChoices.length,
           lesson_allocation: `${lessonAllocation.vo}/${lessonAllocation.da}/${lessonAllocation.vi}`,
           owned_only: state.ownedOnly,
+          owned_only_effective: prepared.ctx.effectiveOwnedOnly,
           contest_mode: state.contestMode,
           patterns_count: patterns.length,
           calc_time_ms: calcTimeMs,
@@ -1715,17 +1756,15 @@ export const useCalcStore = create<CalcState>((set, get) => ({
       if (state.daSpCount > 0) spCounts['da'] = state.daSpCount;
       if (state.viSpCount > 0) spCounts['vi'] = state.viSpCount;
 
-      // Candidate cards
-      let candidateCards = getCandidateCards(allCards, inventory, state.ownedOnly, state.contestMode);
-      const uncapLevels = buildUncapLevels(allCards, inventory, state.ownedOnly);
-
-      // Rental pool: if ownedOnly, all cards are rental candidates (contest mode filter applied)
-      let rentalPool: SupportCard[] | undefined;
-      if (state.ownedOnly) {
-        rentalPool = state.contestMode
-          ? allCards.filter((c) => c.tag !== 'skill' && c.tag !== 'exam_item')
-          : allCards;
-      }
+      // 所持データ (3状態) から候補・凸・レンタルプールを構築。確認済みが 0 件なら全カード理論値と同じ経路
+      const inputs = buildCardSelectionInputs({
+        allCards,
+        inventory,
+        ownedOnly: state.ownedOnly,
+        contestMode: state.contestMode,
+      });
+      let { candidateCards, rentalPool } = inputs;
+      const { uncapLevels, ownedIdSet, effectiveOwnedOnly } = inputs;
 
       // 除外カードを候補・レンタルプールから除去（必須カードは相互排他のため除外集合に含まれない）
       if (state.excludedCardIds.length > 0) {
@@ -1742,9 +1781,8 @@ export const useCalcStore = create<CalcState>((set, get) => ({
         const requiredIdSet = new Set(requiredCardIds);
         const candidateIdSet = new Set(candidateCards.map((c) => c.id));
 
-        if (state.ownedOnly) {
-          // 所持済み必須カードを candidateCards に追加
-          const ownedIdSet = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
+        if (effectiveOwnedOnly) {
+          // 所持済み (未確認を含む) 必須カードを candidateCards に追加
           for (const card of allCards) {
             if (requiredIdSet.has(card.id) && ownedIdSet.has(card.id) && !candidateIdSet.has(card.id)) {
               candidateCards.push(card);
@@ -1771,9 +1809,8 @@ export const useCalcStore = create<CalcState>((set, get) => ({
       }
 
       // 必須カードバリデーション
-      if (requiredCardIds != null && state.ownedOnly) {
-        const ownedIds = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
-        const notOwnedCount = requiredCardIds.filter((id) => !ownedIds.has(id)).length;
+      if (requiredCardIds != null && effectiveOwnedOnly) {
+        const notOwnedCount = requiredCardIds.filter((id) => !ownedIdSet.has(id)).length;
         if (notOwnedCount > 1) {
           set({ errorMessage: '未所持の必須カードは最大1枚です（レンタル枠使用）' });
           trackEvent('calculation_error', { error_message: '未所持の必須カードは最大1枚です' });
@@ -1833,6 +1870,7 @@ export const useCalcStore = create<CalcState>((set, get) => ({
           main_stats: mainStats.join(','),
           sub_stat: subStat,
           owned_only: state.ownedOnly,
+          owned_only_effective: effectiveOwnedOnly,
           contest_mode: state.contestMode,
           patterns_count: patterns.length,
           calc_time_ms: calcTimeMs,

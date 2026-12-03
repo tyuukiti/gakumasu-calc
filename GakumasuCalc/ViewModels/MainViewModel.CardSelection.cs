@@ -41,40 +41,17 @@ public partial class MainViewModel
     public ICommand ExcludeCardCommand { get; private set; } = null!;
 
     /// <summary>
-    /// 所持フィルタ・コンテストモードフィルタを適用したカードリストを返す
+    /// 所持データ (3状態) から候補カード・凸レベル・レンタルプールを構築する (Web 版 buildCardSelectionInputs と同じ)。
+    /// 確認済みが 0 件なら全カード理論値 (OFF) と同じ経路になる。
     /// </summary>
-    private List<SupportCard> GetCandidateCards()
-    {
-        IEnumerable<SupportCard> cards = _allCards;
-
-        if (OwnedOnly)
-        {
-            var ownedIds = _inventory
-                .Where(e => e.Owned)
-                .Select(e => e.CardId)
-                .ToHashSet();
-            cards = cards.Where(c => ownedIds.Contains(c.Id));
-        }
-
-        if (ContestMode)
-        {
-            cards = cards.Where(c => c.Tag is not ("skill" or "exam_item"));
-        }
-
-        return cards.ToList();
-    }
+    private InventoryCalcService.CardSelectionInputs BuildCardSelectionInputs()
+        => InventoryCalcService.Build(_allCards, _inventory, OwnedOnly, ContestMode);
 
     /// <summary>
-    /// 凸数辞書を構築する。所持モード時はインベントリの凸数、それ以外は全カード4凸。
+    /// 凸数辞書を構築する。所持は申告値、未確認 / 未所持 / 所持モードOFF は 4。
     /// </summary>
     private Dictionary<string, int> BuildUncapLevels()
-    {
-        if (OwnedOnly)
-            return _inventory.ToDictionary(e => e.CardId, e => e.Uncap);
-
-        // 全カード4凸
-        return _allCards.ToDictionary(c => c.Id, _ => 4);
-    }
+        => InventoryCalcService.BuildUncapLevels(_allCards, _inventory, OwnedOnly);
 
     private void ExecuteAddRequiredCard()
     {

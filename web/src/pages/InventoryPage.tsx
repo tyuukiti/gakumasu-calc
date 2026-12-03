@@ -1,96 +1,47 @@
-import { useState, useMemo, useCallback } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { useAppStore } from '../stores/appStore';
-import { saveInventory, initializeFromCards, exportInventoryJson, importInventoryJson } from '../services/inventory';
-import { trackEvent, setUserProperties } from '../utils/analytics';
-import type { CardInventoryEntry } from '../types/inventory';
-import InventoryFilters, { type InventorySortMode } from '../components/inventory/InventoryFilters';
+import { initializeFromCards, exportInventoryJson, importInventoryJson } from '../services/inventory';
+import {
+  applyCardStateToAll,
+  cardStateChangeEvent,
+  countInventory,
+  filterInventoryCards,
+  sortInventoryCards,
+  type BulkStateMode,
+  type InventoryOwnedFilter,
+  type InventorySortMode,
+} from '../services/inventoryView';
+import { trackEvent } from '../utils/analytics';
+import InventoryFilters from '../components/inventory/InventoryFilters';
 import CardTile from '../components/inventory/CardTile';
 import ImportExportPanel from '../components/inventory/ImportExportPanel';
 
-const RARITY_ORDER: Record<string, number> = { SSR: 0, SR: 1, R: 2 };
-const TYPE_ORDER: Record<string, number> = { vo: 0, da: 1, vi: 2, all: 3 };
-
-function cardIdNumber(id: string): number {
-  const m = id.match(/(\d+)$/);
-  return m ? parseInt(m[1], 10) : 0;
-}
-
 export default function InventoryPage() {
-  const { cards, inventory, setInventory } = useAppStore();
+  const { cards, inventory, applyInventory, setCardState } = useAppStore();
   const [filterText, setFilterText] = useState('');
   const [filterRarity, setFilterRarity] = useState('すべて');
   const [filterType, setFilterType] = useState('すべて');
-  const [filterOwned, setFilterOwned] = useState('すべて');
+  const [filterOwned, setFilterOwned] = useState<InventoryOwnedFilter>('すべて');
   const [sortMode, setSortMode] = useState<InventorySortMode>('default');
   const [unownedLast, setUnownedLast] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
 
-  // Initialize inventory from cards if needed
-  const entries = useMemo(() => {
-    return initializeFromCards(cards, inventory);
-  }, [cards, inventory]);
+  // 全カード分のエントリ (無いカードは未確認) をメモリ上で揃える。保存は編集時に行う
+  const entries = useMemo(() => initializeFromCards(cards, inventory), [cards, inventory]);
 
-  const entryMap = useMemo(() => {
-    return new Map(entries.map(e => [e.card_id, e]));
-  }, [entries]);
+  const entryMap = useMemo(() => new Map(entries.map(e => [e.card_id, e])), [entries]);
 
   const filtered = useMemo(() => {
-    return cards
-      .filter(card => {
-        if (filterText && !card.name.toLowerCase().includes(filterText.toLowerCase())) return false;
-        if (filterRarity !== 'すべて' && card.rarity !== filterRarity) return false;
-        if (filterType !== 'すべて' && card.type !== filterType) return false;
-        const entry = entryMap.get(card.id);
-        if (filterOwned === '所持' && !entry?.owned) return false;
-        if (filterOwned === '未所持' && entry?.owned) return false;
-        return true;
-      })
-      .sort((a, b) => {
-        if (unownedLast) {
-          const oa = entryMap.get(a.id)?.owned ? 0 : 1;
-          const ob = entryMap.get(b.id)?.owned ? 0 : 1;
-          if (oa !== ob) return oa - ob;
-        }
-        const ra = RARITY_ORDER[a.rarity] ?? 3;
-        const rb = RARITY_ORDER[b.rarity] ?? 3;
-        const ua = entryMap.get(a.id)?.uncap ?? 4;
-        const ub = entryMap.get(b.id)?.uncap ?? 4;
-        if (sortMode === 'uncap') {
-          if (ua !== ub) return ub - ua;
-          if (ra !== rb) return ra - rb;
-        } else if (sortMode === 'rarity') {
-          if (ra !== rb) return ra - rb;
-          if (ua !== ub) return ub - ua;
-        } else {
-          if (ra !== rb) return ra - rb;
-          const ta = TYPE_ORDER[a.type] ?? 3;
-          const tb = TYPE_ORDER[b.type] ?? 3;
-          if (ta !== tb) return ta - tb;
-        }
-        return cardIdNumber(b.id) - cardIdNumber(a.id);
-      });
+    const matched = filterInventoryCards(cards, entryMap, {
+      text: filterText,
+      rarity: filterRarity,
+      type: filterType,
+      owned: filterOwned,
+    });
+    return sortInventoryCards(matched, entryMap, sortMode, unownedLast);
   }, [cards, filterText, filterRarity, filterType, filterOwned, entryMap, sortMode, unownedLast]);
 
-  const syncUserProperties = useCallback((updated: CardInventoryEntry[]) => {
-    const owned = updated.filter(e => e.owned);
-    const avgUncap = owned.length > 0
-      ? +(owned.reduce((s, e) => s + e.uncap, 0) / owned.length).toFixed(1)
-      : 0;
-    setUserProperties({
-      owned_card_count: owned.length,
-      avg_uncap_level: avgUncap,
-      has_inventory: owned.length > 0,
-    });
-  }, []);
-
-  const updateEntry = useCallback((cardId: string, updater: (e: CardInventoryEntry) => CardInventoryEntry) => {
-    const newEntries = entries.map(e => e.card_id === cardId ? updater({ ...e }) : e);
-    setInventory(newEntries);
-    saveInventory(newEntries);
-    syncUserProperties(newEntries);
-  }, [entries, setInventory, syncUserProperties]);
-
-  const ownedCount = entries.filter(e => e.owned).length;
+  const counts = useMemo(() => countInventory(entries), [entries]);
 
   const handleExport = () => {
     const json = exportInventoryJson(entries);
@@ -102,16 +53,14 @@ export default function InventoryPage() {
     a.click();
     URL.revokeObjectURL(url);
     setStatusMessage('エクスポートしました');
-    trackEvent('inventory_exported', { owned_count: entries.filter(e => e.owned).length });
+    trackEvent('inventory_exported', { owned_count: counts.owned });
   };
 
   const handleImport = (json: string) => {
     try {
       const imported = importInventoryJson(json);
       const merged = initializeFromCards(cards, imported);
-      setInventory(merged);
-      saveInventory(merged);
-      syncUserProperties(merged);
+      applyInventory(merged);
       const ownedCount = imported.filter(e => e.owned).length;
       setStatusMessage(`インポートしました (${ownedCount}枚所持)`);
       trackEvent('inventory_imported', { owned_count: ownedCount });
@@ -121,26 +70,10 @@ export default function InventoryPage() {
     }
   };
 
-  const handleSelectAll = () => {
-    const filteredIds = new Set(filtered.map(c => c.id));
-    const newEntries = entries.map(e =>
-      filteredIds.has(e.card_id) ? { ...e, owned: true } : e
-    );
-    setInventory(newEntries);
-    saveInventory(newEntries);
-    syncUserProperties(newEntries);
-    trackEvent('select_all_visible', { count: filtered.length });
-  };
-
-  const handleDeselectAll = () => {
-    const filteredIds = new Set(filtered.map(c => c.id));
-    const newEntries = entries.map(e =>
-      filteredIds.has(e.card_id) ? { ...e, owned: false } : e
-    );
-    setInventory(newEntries);
-    saveInventory(newEntries);
-    syncUserProperties(newEntries);
-    trackEvent('deselect_all_visible', { count: filtered.length });
+  const applyToVisible = (mode: BulkStateMode, eventName: string) => {
+    const visibleIds = new Set(filtered.map(c => c.id));
+    applyInventory(applyCardStateToAll(entries, visibleIds, mode));
+    trackEvent(eventName, { count: filtered.length });
   };
 
   return (
@@ -148,7 +81,8 @@ export default function InventoryPage() {
       <div className="mb-3">
         <h2 className="text-xl font-bold">サポートカード所持管理</h2>
         <p className="text-sm text-gray-500">
-          所持: {ownedCount} / {entries.length} 枚 (表示: {filtered.length}枚)
+          所持 {counts.owned} / {counts.total} 枚（未確認 {counts.unknown}）
+          <span className="ml-2">(表示: {filtered.length}枚)</span>
         </p>
       </div>
 
@@ -165,28 +99,29 @@ export default function InventoryPage() {
         <ImportExportPanel
           onExport={handleExport}
           onImport={handleImport}
-          onSelectAll={handleSelectAll}
-          onDeselectAll={handleDeselectAll}
+          onSelectAll={() => applyToVisible('owned', 'select_all_visible')}
+          onDeselectAll={() => applyToVisible('unowned', 'deselect_all_visible')}
+          onResetUnknown={() => applyToVisible('unknown', 'unknown_all_visible')}
         />
       </div>
 
-      <div className="bg-white rounded-lg p-3 shadow-sm">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+      <p className="text-xs text-gray-500 mb-2">
+        帯をタップ: 未＝持っていない、0〜4＝凸数。何も選んでいないカードは未確認（完凸所持として計算）。
+      </p>
+
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden p-0 sm:overflow-visible sm:p-3">
+        <div className="grid grid-cols-1 gap-0 sm:grid-cols-3 sm:gap-2 md:grid-cols-4 lg:grid-cols-5">
           {filtered.map(card => {
-            const entry = entryMap.get(card.id) ?? { card_id: card.id, owned: false, uncap: 4 };
+            const entry = entryMap.get(card.id) ?? { card_id: card.id, owned: false, uncap: 4, confirmed: false };
             return (
               <CardTile
                 key={card.id}
                 card={card}
                 entry={entry}
-                onToggleOwned={() => {
-                  const current = entryMap.get(card.id);
-                  trackEvent('card_ownership_toggled', { card_id: card.id, owned_after: !current?.owned });
-                  updateEntry(card.id, e => ({ ...e, owned: !e.owned }));
-                }}
-                onSetUncap={(uncap) => {
-                  trackEvent('card_uncap_changed', { card_id: card.id, uncap_level: uncap });
-                  updateEntry(card.id, e => ({ ...e, uncap }));
+                onChangeState={(next) => {
+                  const ev = cardStateChangeEvent(card.id, entryMap.get(card.id), next);
+                  if (ev) trackEvent(ev.name, ev.params);
+                  setCardState(card.id, next);
                 }}
               />
             );

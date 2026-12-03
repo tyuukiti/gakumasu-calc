@@ -246,7 +246,8 @@ public class InventoryViewModel : INotifyPropertyChanged
             {
                 CardId = i.CardId,
                 Owned = i.Owned,
-                Uncap = i.Uncap
+                Uncap = i.Uncap,
+                Confirmed = i.Confirmed
             }).ToList();
 
             _inventoryService.Save(entries);
@@ -300,8 +301,12 @@ public class CardInventoryItemViewModel : INotifyPropertyChanged
     public bool Owned
     {
         get => _owned;
-        set { _owned = value; OnPropertyChanged(); OnPropertyChanged(nameof(OpacityValue)); OnPropertyChanged(nameof(OwnedBorderBrush)); OnPropertyChanged(nameof(OwnedBorderThickness)); }
+        // チェック / タイルクリック / 全選択で触ったカードは確認済みになる (未確認へ戻す手段は所持管理アプリには無い)
+        set { _owned = value; Confirmed = true; OnPropertyChanged(); OnPropertyChanged(nameof(OpacityValue)); OnPropertyChanged(nameof(OwnedBorderBrush)); OnPropertyChanged(nameof(OwnedBorderThickness)); }
     }
+
+    /// <summary>確認済みか (false = 未確認。計算アプリでは完凸所持扱い)</summary>
+    public bool Confirmed { get; private set; }
 
     public int Uncap
     {
@@ -338,6 +343,7 @@ public class CardInventoryItemViewModel : INotifyPropertyChanged
         ImagePath = imagePath;
         _owned = entry.Owned;
         _uncap = entry.Uncap;
+        Confirmed = entry.Confirmed ?? entry.Owned;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

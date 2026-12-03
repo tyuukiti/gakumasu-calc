@@ -2,6 +2,7 @@
 import { useCalcStore } from '../../stores/calcStore';
 import { useHifStore } from '../../stores/hifStore';
 import { useAppStore } from '../../stores/appStore';
+import { hasConfirmedInventory } from '../../services/inventoryCalc';
 import { getFinalCapBonus } from '../../types/hifBonus';
 import { PLAN_TYPE_LABELS } from '../../services/diagnostics';
 import { trackEvent } from '../../utils/analytics';
@@ -40,6 +41,7 @@ export default function SharedResultBanner({ mode }: Props) {
   const plans = useAppStore((s) => s.plans);
   const characters = useAppStore((s) => s.characters);
   const inventory = useAppStore((s) => s.inventory);
+  const cards = useAppStore((s) => s.cards);
 
   const shareView = mode === 'hif' ? hifShareView : calcShareView;
   const result = mode === 'hif' ? hifResult : calcResult;
@@ -96,7 +98,7 @@ export default function SharedResultBanner({ mode }: Props) {
       ? new Date(shareView.sharedAt * 1000).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })
       : null;
 
-  const hasInventory = inventory.some((e) => e.owned);
+  const hasInventory = hasConfirmedInventory(inventory, cards);
 
   const handleOwnCalc = () => {
     trackEvent('shared_result_own_calc', { plan_id: planId, has_inventory: hasInventory });
