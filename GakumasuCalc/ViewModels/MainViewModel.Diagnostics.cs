@@ -48,7 +48,7 @@ public partial class MainViewModel
         sb.AppendLine($"プランタイプ: {PlanTypeLabel(SelectedPlanType)}");
         sb.AppendLine($"ロール: Vo={VoRole} / Da={DaRole} / Vi={ViRole}");
         sb.AppendLine($"SP回数: Vo={VoSpCount} / Da={DaSpCount} / Vi={ViSpCount}");
-        sb.AppendLine($"所持カードのみ: {(OwnedOnly ? "ON" : "OFF")}");
+        sb.AppendLine(OwnedModeLine());
         sb.AppendLine($"コンテストモード: {(ContestMode ? "ON" : "OFF")}");
         sb.AppendLine(_selectedCharacter != null
             ? $"キャラ: {_selectedCharacter.Name} / 3凸ボーナス: {(_uncap3BonusEnabled ? "ON" : "OFF")}"
@@ -68,6 +68,15 @@ public partial class MainViewModel
         System.Windows.Clipboard.SetText(sb.ToString());
     }
 
+    /// <summary>「所持カードで計算」の設定行 (Web 版 ownedModeLine と同じ文字列)</summary>
+    private string OwnedModeLine()
+    {
+        if (!OwnedOnly) return "所持カードで計算: OFF";
+        var s = InventoryCalcService.Summarize(_inventory, _allCards);
+        if (!s.AnyConfirmed) return "所持カードで計算: ON (確認済みなし→全カード4凸)";
+        return $"所持カードで計算: ON (所持 {s.Owned} / 未所持 {s.Unowned} / 未確認 {s.Unknown})";
+    }
+
     /// <summary>
     /// HIFタブ用の診断情報をコピーする。結果・パターンは MainViewModel と共有しつつ、
     /// HIF固有 (ボーナスLv / overflow罰則 / スケジュール) を HifVm から追記する。
@@ -84,7 +93,7 @@ public partial class MainViewModel
         sb.AppendLine("モード: HIF (Hatsuboshi IDOL FESTIVAL)");
         sb.AppendLine($"プランタイプ: {PlanTypeLabel(SelectedPlanType)}");
         sb.AppendLine($"SP回数: Vo={VoSpCount} / Da={DaSpCount} / Vi={ViSpCount}");
-        sb.AppendLine($"所持カードのみ: {(OwnedOnly ? "ON" : "OFF")}");
+        sb.AppendLine(OwnedModeLine());
         sb.AppendLine($"コンテストモード: {(ContestMode ? "ON" : "OFF")}");
         sb.AppendLine(_selectedCharacter != null
             ? $"キャラ: {_selectedCharacter.Name} / 3凸ボーナス: {(_uncap3BonusEnabled ? "ON" : "OFF")}"

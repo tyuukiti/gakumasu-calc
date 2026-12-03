@@ -27,8 +27,8 @@ public partial class MainViewModel : ViewModelBase
     private CalculationResult? _result;
     private CalculationResult? _resultWithoutCharacter;
 
-    // 所持カードフィルタ
-    private bool _ownedOnly;
+    // 所持カードで計算 (既定 ON: 確認済みは申告どおり、未確認は完凸所持扱い。確認済みが無ければ全カード理論値と同じ)
+    private bool _ownedOnly = true;
     private bool _contestMode;
 
     // 必須カード
@@ -137,7 +137,11 @@ public partial class MainViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _selectedPlanType, value))
+            {
                 FilterEventCountTemplates();
+                // 育成タイプを変えたら、前のタイプ向けのイベント回数が残らないよう新しいタイプの先頭テンプレートへ切り替える
+                ApplyDefaultEventTemplate();
+            }
         }
     }
 
@@ -283,6 +287,9 @@ public partial class MainViewModel : ViewModelBase
         LoadEventCountPresets();
         LoadHifConditionPresets();
 
+        // 起動時に開いているのは HIF タブ。イベント回数テンプレートの先頭を既定で適用する
+        SelectScenario(HifScenarioId);
+
         // 起動時に非同期で更新確認（失敗は静かに無視）
         _ = CheckUpdateAsync(manual: false);
     }
@@ -308,9 +315,6 @@ public partial class MainViewModel : ViewModelBase
             CharacterTiles.Clear();
             foreach (var c in _characterLoader.LoadAll())
                 CharacterTiles.Add(new CharacterTileViewModel(c));
-
-            // 所持カードがあればデフォルトでチェックON
-            OwnedOnly = _inventory.Any(e => e.Owned);
 
             if (AvailablePlans.Count > 0)
                 SelectedPlan = AvailablePlans[0];

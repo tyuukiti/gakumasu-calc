@@ -1,36 +1,13 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useHifStore } from '../../stores/hifStore';
 import { useCalcStore } from '../../stores/calcStore';
 import type { CardScore } from '../../types/results';
 import { trackEvent } from '../../utils/analytics';
+import { TYPE_BG, TYPE_TEXT, TYPE_LABELS, PLAN_LABELS_SHORT, STAT_COLORS } from '../../utils/cardDisplay';
 import AbilitySummaryRow from '../AbilitySummaryRow';
-
-const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  vo: { bg: 'var(--color-vo-bg)', text: 'var(--color-vo)' },
-  da: { bg: 'var(--color-da-bg)', text: 'var(--color-da)' },
-  vi: { bg: 'var(--color-vi-bg)', text: 'var(--color-vi)' },
-  all: { bg: 'var(--color-all-bg)', text: '#4caf50' },
-};
-
-const TYPE_LABELS: Record<string, string> = {
-  vo: 'Vo',
-  da: 'Da',
-  vi: 'Vi',
-  all: 'All',
-};
-
-const PLAN_LABELS: Record<string, string> = {
-  sense: 'セ',
-  logic: 'ロ',
-  anomaly: 'ア',
-  free: 'フリー',
-};
-
-const STAT_COLORS: Record<string, string> = {
-  vo: 'var(--color-vo)',
-  da: 'var(--color-da)',
-  vi: 'var(--color-vi)',
-};
+import DeckCardOwnershipBand, { UnknownBadge } from '../calculator/DeckCardOwnershipBand';
+import RecalcIndicator from '../calculator/RecalcIndicator';
+import { useInventoryStateLookup } from '../../hooks/useInventoryStateLookup';
 
 function BreakdownPanel({ cs }: { cs: CardScore }) {
   return (
@@ -56,7 +33,10 @@ export default function HifDeckCardList() {
   const deckResults = useHifStore((s) => s.deckResults);
   const selectedPatternIndex = useHifStore((s) => s.selectedPatternIndex);
   const executeCalculate = useHifStore((s) => s.executeCalculate);
+  const shareView = useHifStore((s) => s.shareView);
   const addExcludedCard = useCalcStore((s) => s.addExcludedCard);
+  const ownedOnly = useCalcStore((s) => s.ownedOnly);
+  const lookup = useInventoryStateLookup();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   if (deckResults.length === 0 || selectedPatternIndex >= deckResults.length) {
@@ -64,17 +44,24 @@ export default function HifDeckCardList() {
   }
 
   const pattern = deckResults[selectedPatternIndex];
+  // 共有結果の表示中は編成が固定なので、所持の申告 (即再計算) は出さない
+  const canDeclare = shareView == null;
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-gray-700">選択デッキ</h3>
+      <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        選択デッキ
+        <RecalcIndicator className="font-normal" />
+      </h3>
       <div className="space-y-1">
         {pattern.selected_cards.map((cs, index) => {
-          const typeStyle = TYPE_COLORS[cs.card.type] ?? TYPE_COLORS['all'];
+          const typeBg = TYPE_BG[cs.card.type] ?? TYPE_BG.all;
+          const typeText = TYPE_TEXT[cs.card.type] ?? TYPE_TEXT.all;
           const suffix = `${cs.is_rental ? ' (レンタル)' : ''}${cs.is_required ? ' (必須)' : ''}`;
           const displayName = cs.card.name + suffix;
           const isExpanded = expandedIndex === index;
           const uncapLevel = cs.is_rental ? 4 : cs.uncap_level;
+          const isUnknown = ownedOnly && !cs.is_rental && lookup(cs.card.id).state === 'unknown';
 
           return (
             <div
@@ -85,7 +72,7 @@ export default function HifDeckCardList() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:flex-nowrap sm:gap-2">
                 <span
                   className="text-xs font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: typeStyle.bg, color: typeStyle.text }}
+                  style={{ backgroundColor: typeBg, color: typeText }}
                 >
                   {TYPE_LABELS[cs.card.type] ?? cs.card.type}
                 </span>
@@ -97,9 +84,12 @@ export default function HifDeckCardList() {
                   {uncapLevel}凸
                 </span>
 
+                {/* 未確認 (所持管理で申告していないため完凸所持として計算) */}
+                {isUnknown && <UnknownBadge />}
+
                 {cs.card.plan && (
                   <span className="text-xs text-gray-400">
-                    {PLAN_LABELS[cs.card.plan] ?? cs.card.plan}
+                    {PLAN_LABELS_SHORT[cs.card.plan] ?? cs.card.plan}
                   </span>
                 )}
 
@@ -123,25 +113,30 @@ export default function HifDeckCardList() {
                   )}
                 </span>
 
-                {/* 除外ボタン (必須カードを除く) */}
+                {/* 所持の申告帯と除外ボタン (必須カードを除く)。狭幅では最下行にまとめ、高さを揃える。帯は共有表示中は出さない */}
                 {!cs.is_required && (
-                  <button
-                    type="button"
-                    title="このカードを除外して再計算"
-                    className="text-xs px-1.5 py-0.5 rounded border border-red-200 text-red-500 hover:bg-red-50 cursor-pointer shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackEvent('deck_card_excluded', {
-                        card_id: cs.card.id,
-                        card_name: cs.card.name,
+                  <div className="order-last w-full flex items-center justify-end gap-2 sm:order-none sm:w-auto">
+                    {canDeclare && (
+                      <DeckCardOwnershipBand cs={cs} mode="hif" onAfterChange={executeCalculate} />
+                    )}
+                    <button
+                      type="button"
+                      title="このカードを除外して再計算"
+                      className="h-8 px-2.5 text-xs font-semibold rounded-md border border-red-200 text-red-500 hover:bg-red-50 cursor-pointer shrink-0 sm:h-7"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        trackEvent('deck_card_excluded', {
+                          card_id: cs.card.id,
+                          card_name: cs.card.name,
                         mode: 'hif',
-                      });
-                      addExcludedCard(cs.card.id);
-                      executeCalculate();
-                    }}
-                  >
-                    除外
-                  </button>
+                        });
+                        addExcludedCard(cs.card.id);
+                        executeCalculate();
+                      }}
+                    >
+                      除外
+                    </button>
+                  </div>
                 )}
 
                 <span className={`text-xs text-gray-600 transition-transform ${isExpanded ? 'rotate-90' : ''}`}>

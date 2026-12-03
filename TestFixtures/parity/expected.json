@@ -9,7 +9,8 @@
         "SP_SSR_0115",
         "SP_SSR_0118"
       ],
-      "total": 5530
+      "total": 5530,
+      "rental": null
     },
     {
       "ids": [
@@ -20,7 +21,8 @@
         "SP_SSR_0114",
         "SP_SSR_0118"
       ],
-      "total": 5482
+      "total": 5482,
+      "rental": null
     },
     {
       "ids": [
@@ -31,7 +33,8 @@
         "SP_SSR_0114",
         "SP_SSR_0118"
       ],
-      "total": 5482
+      "total": 5482,
+      "rental": null
     },
     {
       "ids": [
@@ -42,7 +45,8 @@
         "SP_SSR_0115",
         "SP_SSR_0118"
       ],
-      "total": 5530
+      "total": 5530,
+      "rental": null
     },
     {
       "ids": [
@@ -53,7 +57,8 @@
         "SP_SSR_0115",
         "SP_SSR_0118"
       ],
-      "total": 5566
+      "total": 5566,
+      "rental": null
     }
   ],
   "davi": [
@@ -66,7 +71,8 @@
         "SP_SSR_0097",
         "SP_SSR_0110"
       ],
-      "total": 5410
+      "total": 5410,
+      "rental": null
     },
     {
       "ids": [
@@ -77,7 +83,8 @@
         "SP_SSR_0110",
         "SP_SSR_0113"
       ],
-      "total": 5380
+      "total": 5380,
+      "rental": null
     },
     {
       "ids": [
@@ -88,7 +95,8 @@
         "SP_SSR_0110",
         "SP_SSR_0113"
       ],
-      "total": 5380
+      "total": 5380,
+      "rental": null
     },
     {
       "ids": [
@@ -99,7 +107,8 @@
         "SP_SSR_0097",
         "SP_SSR_0110"
       ],
-      "total": 5410
+      "total": 5410,
+      "rental": null
     },
     {
       "ids": [
@@ -110,7 +119,8 @@
         "SP_SSR_0110",
         "SP_SSR_0114"
       ],
-      "total": 5388
+      "total": 5388,
+      "rental": null
     }
   ],
   "vovi": [
@@ -123,7 +133,8 @@
         "SP_SSR_0115",
         "SP_SSR_0118"
       ],
-      "total": 5588
+      "total": 5588,
+      "rental": null
     },
     {
       "ids": [
@@ -134,7 +145,8 @@
         "SP_SSR_0114",
         "SP_SSR_0118"
       ],
-      "total": 5543
+      "total": 5543,
+      "rental": null
     },
     {
       "ids": [
@@ -145,7 +157,8 @@
         "SP_SSR_0114",
         "SP_SSR_0118"
       ],
-      "total": 5543
+      "total": 5543,
+      "rental": null
     },
     {
       "ids": [
@@ -156,7 +169,8 @@
         "SP_SSR_0115",
         "SP_SSR_0118"
       ],
-      "total": 5588
+      "total": 5588,
+      "rental": null
     },
     {
       "ids": [
@@ -167,7 +181,8 @@
         "SP_SSR_0115",
         "SP_SSR_0118"
       ],
-      "total": 5552
+      "total": 5552,
+      "rental": null
     }
   ],
   "voda_sp_vo2": [
@@ -180,7 +195,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 5496
+      "total": 5496,
+      "rental": null
     },
     {
       "ids": [
@@ -191,7 +207,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 5374
+      "total": 5374,
+      "rental": null
     },
     {
       "ids": [
@@ -202,7 +219,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 5374
+      "total": 5374,
+      "rental": null
     },
     {
       "ids": [
@@ -213,7 +231,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 5496
+      "total": 5496,
+      "rental": null
     },
     {
       "ids": [
@@ -224,7 +243,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 5532
+      "total": 5532,
+      "rental": null
     }
   ],
   "hif_voda": [
@@ -237,7 +257,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3833
+      "total": 3833,
+      "rental": null
     },
     {
       "ids": [
@@ -248,7 +269,8 @@
         "SP_SSR_0114",
         "SP_SSR_0117"
       ],
-      "total": 3742
+      "total": 3742,
+      "rental": null
     },
     {
       "ids": [
@@ -259,7 +281,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3760
+      "total": 3760,
+      "rental": null
     },
     {
       "ids": [
@@ -270,7 +293,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3833
+      "total": 3833,
+      "rental": null
     }
   ],
   "hif_vovi": [
@@ -283,7 +307,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3833
+      "total": 3833,
+      "rental": null
     },
     {
       "ids": [
@@ -294,7 +319,8 @@
         "SP_SSR_0114",
         "SP_SSR_0117"
       ],
-      "total": 3706
+      "total": 3706,
+      "rental": null
     },
     {
       "ids": [
@@ -305,7 +331,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3802
+      "total": 3802,
+      "rental": null
     },
     {
       "ids": [
@@ -316,7 +343,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3833
+      "total": 3833,
+      "rental": null
     }
   ],
   "hif_davo": [
@@ -329,7 +357,8 @@
         "SP_SSR_0114",
         "SP_SSR_0117"
       ],
-      "total": 3695
+      "total": 3695,
+      "rental": null
     },
     {
       "ids": [
@@ -340,7 +369,8 @@
         "SP_SSR_0110",
         "SP_SSR_0114"
       ],
-      "total": 3687
+      "total": 3687,
+      "rental": null
     },
     {
       "ids": [
@@ -351,7 +381,8 @@
         "SP_SSR_0110",
         "SP_SSR_0114"
       ],
-      "total": 3640
+      "total": 3640,
+      "rental": null
     },
     {
       "ids": [
@@ -362,7 +393,8 @@
         "SP_SSR_0114",
         "SP_SSR_0117"
       ],
-      "total": 3695
+      "total": 3695,
+      "rental": null
     }
   ],
   "hif_davi": [
@@ -375,7 +407,8 @@
         "SP_SSR_0089",
         "SP_SSR_0110"
       ],
-      "total": 3589
+      "total": 3589,
+      "rental": null
     },
     {
       "ids": [
@@ -386,7 +419,8 @@
         "SP_SSR_0097",
         "SP_SSR_0110"
       ],
-      "total": 3628
+      "total": 3628,
+      "rental": null
     },
     {
       "ids": [
@@ -397,7 +431,8 @@
         "SP_SSR_0094",
         "SP_SSR_0110"
       ],
-      "total": 3622
+      "total": 3622,
+      "rental": null
     },
     {
       "ids": [
@@ -408,7 +443,8 @@
         "SP_SSR_0097",
         "SP_SSR_0110"
       ],
-      "total": 3628
+      "total": 3628,
+      "rental": null
     }
   ],
   "hif_vivo": [
@@ -421,7 +457,8 @@
         "SP_SSR_0108",
         "SP_SSR_0110"
       ],
-      "total": 3730
+      "total": 3730,
+      "rental": null
     },
     {
       "ids": [
@@ -432,7 +469,8 @@
         "SP_SSR_0113",
         "SP_SSR_0114"
       ],
-      "total": 3627
+      "total": 3627,
+      "rental": null
     },
     {
       "ids": [
@@ -443,7 +481,8 @@
         "SP_SSR_0108",
         "SP_SSR_0110"
       ],
-      "total": 3730
+      "total": 3730,
+      "rental": null
     },
     {
       "ids": [
@@ -454,7 +493,8 @@
         "SP_SSR_0108",
         "SP_SSR_0110"
       ],
-      "total": 3730
+      "total": 3730,
+      "rental": null
     }
   ],
   "hif_vida": [
@@ -467,7 +507,8 @@
         "SP_SSR_0110",
         "SP_SSR_0113"
       ],
-      "total": 3655
+      "total": 3655,
+      "rental": null
     },
     {
       "ids": [
@@ -478,7 +519,8 @@
         "SP_SSR_0110",
         "SP_SSR_0113"
       ],
-      "total": 3643
+      "total": 3643,
+      "rental": null
     },
     {
       "ids": [
@@ -489,7 +531,8 @@
         "SP_SSR_0110",
         "SP_SSR_0113"
       ],
-      "total": 3704
+      "total": 3704,
+      "rental": null
     },
     {
       "ids": [
@@ -500,7 +543,8 @@
         "SP_SSR_0110",
         "SP_SSR_0113"
       ],
-      "total": 3704
+      "total": 3704,
+      "rental": null
     }
   ],
   "hif_voda_sp_vo2": [
@@ -513,7 +557,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3807
+      "total": 3807,
+      "rental": null
     },
     {
       "ids": [
@@ -524,7 +569,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 3684
+      "total": 3684,
+      "rental": null
     },
     {
       "ids": [
@@ -535,7 +581,8 @@
         "SP_SSR_0115",
         "SP_SSR_0117"
       ],
-      "total": 3721
+      "total": 3721,
+      "rental": null
     },
     {
       "ids": [
@@ -546,7 +593,8 @@
         "SP_SSR_0117",
         "SP_SSR_0118"
       ],
-      "total": 3807
+      "total": 3807,
+      "rental": null
     }
   ],
   "hif_davi_pouch_hana_robo": [
@@ -559,7 +607,8 @@
         "SP_SSR_0089",
         "SP_SSR_0110"
       ],
-      "total": 3702
+      "total": 3702,
+      "rental": null
     },
     {
       "ids": [
@@ -570,7 +619,8 @@
         "SP_SSR_0071",
         "SP_SSR_0110"
       ],
-      "total": 3786
+      "total": 3786,
+      "rental": null
     },
     {
       "ids": [
@@ -581,7 +631,8 @@
         "SP_SSR_0071",
         "SP_SSR_0110"
       ],
-      "total": 3786
+      "total": 3786,
+      "rental": null
     },
     {
       "ids": [
@@ -592,7 +643,220 @@
         "SP_SSR_0071",
         "SP_SSR_0110"
       ],
-      "total": 3786
+      "total": 3786,
+      "rental": null
+    }
+  ],
+  "voda_inv_unknown": [
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0097",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0115",
+        "SP_SSR_0118"
+      ],
+      "total": 5530,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0069",
+        "SP_SSR_0071",
+        "SP_SSR_0085",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0118"
+      ],
+      "total": 5482,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0069",
+        "SP_SSR_0071",
+        "SP_SSR_0085",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0118"
+      ],
+      "total": 5482,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0097",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0115",
+        "SP_SSR_0118"
+      ],
+      "total": 5530,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0115",
+        "SP_SSR_0118"
+      ],
+      "total": 5566,
+      "rental": null
+    }
+  ],
+  "hif_davo_inv_unknown": [
+    {
+      "ids": [
+        "SP_SSR_0067",
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0117"
+      ],
+      "total": 3695,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0067",
+        "SP_SSR_0071",
+        "SP_SSR_0097",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114"
+      ],
+      "total": 3687,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0067",
+        "SP_SSR_0071",
+        "SP_SSR_0078",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114"
+      ],
+      "total": 3640,
+      "rental": null
+    },
+    {
+      "ids": [
+        "SP_SSR_0067",
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0117"
+      ],
+      "total": 3695,
+      "rental": null
+    }
+  ],
+  "voda_inv_mixed": [
+    {
+      "ids": [
+        "SP_SR_0081",
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0115",
+        "SP_SSR_0118"
+      ],
+      "total": 5515,
+      "rental": "SP_SSR_0071"
+    },
+    {
+      "ids": [
+        "SP_SR_0068",
+        "SP_SR_0081",
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0118"
+      ],
+      "total": 5431,
+      "rental": "SP_SSR_0071"
+    },
+    {
+      "ids": [
+        "SP_SR_0081",
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0114",
+        "SP_SSR_0115",
+        "SP_SSR_0118"
+      ],
+      "total": 5515,
+      "rental": "SP_SSR_0071"
+    },
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0115",
+        "SP_SSR_0118"
+      ],
+      "total": 5566,
+      "rental": "SP_SSR_0071"
+    }
+  ],
+  "hif_davo_inv_mixed": [
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0117",
+        "SP_SSR_0118"
+      ],
+      "total": 3660,
+      "rental": "SP_SSR_0071"
+    },
+    {
+      "ids": [
+        "SP_SSR_0037",
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0117"
+      ],
+      "total": 3648,
+      "rental": "SP_SSR_0071"
+    },
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0113",
+        "SP_SSR_0114",
+        "SP_SSR_0117"
+      ],
+      "total": 3610,
+      "rental": "SP_SSR_0071"
+    },
+    {
+      "ids": [
+        "SP_SSR_0071",
+        "SP_SSR_0108",
+        "SP_SSR_0110",
+        "SP_SSR_0114",
+        "SP_SSR_0117",
+        "SP_SSR_0118"
+      ],
+      "total": 3660,
+      "rental": "SP_SSR_0071"
     }
   ]
 }

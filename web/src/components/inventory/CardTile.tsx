@@ -1,58 +1,81 @@
-import type { SupportCard } from '../../types/models';
+﻿import type { SupportCard } from '../../types/models';
 import type { CardInventoryEntry } from '../../types/inventory';
-
-const TYPE_COLORS: Record<string, string> = {
-  vo: '#ffe0ec',
-  da: '#e0eeff',
-  vi: '#fff9e0',
-  all: '#e8f5e9',
-};
-
-const PLAN_LABELS: Record<string, string> = {
-  sense: 'センス',
-  logic: 'ロジック',
-  anomaly: 'アノマリー',
-  free: 'フリー',
-};
+import { getEntryState } from '../../services/inventoryCalc';
+import { entryToBandValue, type BandValue } from '../../services/inventoryView';
+import { TYPE_BG, TYPE_TEXT, TYPE_LABELS, PLAN_LABELS } from '../../utils/cardDisplay';
+import OwnershipBand from './OwnershipBand';
 
 interface Props {
   card: SupportCard;
   entry: CardInventoryEntry;
-  onToggleOwned: () => void;
-  onSetUncap: (uncap: number) => void;
+  onChangeState: (next: BandValue) => void;
 }
 
-export default function CardTile({ card, entry, onToggleOwned, onSetUncap }: Props) {
-  const baseColor = TYPE_COLORS[card.type] ?? '#f0f0f0';
-  const bg = entry.owned ? baseColor : `color-mix(in srgb, ${baseColor} 40%, white)`;
-  const borderColor = entry.owned ? '#4CAF50' : '#ddd';
+/**
+ * 所持管理の 1 カード。sm 未満は 1 行 1 枚の行形式、sm 以上はグリッドのタイル。
+ * 操作は帯「未 0 1 2 3 4」だけ (タイル全体のタップでは何も起きない)。
+ */
+export default function CardTile({ card, entry, onChangeState }: Props) {
+  const state = getEntryState(entry);
+  const typeBg = TYPE_BG[card.type] ?? TYPE_BG.all;
+  const typeText = TYPE_TEXT[card.type] ?? TYPE_TEXT.all;
 
-  const typeDisplay = card.type === 'all' ? 'As' : card.type.charAt(0).toUpperCase() + card.type.slice(1);
+  const bgClass = state === 'unowned' ? 'bg-gray-50' : 'bg-white';
+  const ownedStyle = state === 'owned'
+    ? { backgroundColor: `color-mix(in srgb, ${typeBg} 45%, white)` }
+    : undefined;
+
+  const rarityBadge = (extra: string) => (
+    <span className={`shrink-0 text-[11px] font-bold px-1 rounded bg-white/70 text-gray-700 ${extra}`}>
+      {card.rarity}
+    </span>
+  );
 
   return (
     <div
-      className="rounded-lg p-2.5 cursor-pointer select-none"
-      style={{ backgroundColor: bg, border: `2px solid ${borderColor}` }}
-      onClick={onToggleOwned}
+      className={`flex flex-col gap-2 px-2 py-2.5 border-b border-gray-200 last:border-b-0 sm:border sm:last:border-b sm:rounded-lg sm:p-2.5 ${bgClass}`}
+      style={ownedStyle}
     >
-      <div className="text-xs font-medium text-gray-800 mb-1 leading-tight min-h-[2rem]" title={card.name}>
-        <span className="line-clamp-2">{card.name}</span>
-      </div>
-      <div className="flex items-center gap-1.5 text-[11px] mb-1.5">
-        <span className="font-bold text-gray-700 bg-white/60 rounded px-1">{card.rarity}</span>
-        <span className="font-semibold text-gray-600">{typeDisplay}</span>
-        <span className="text-gray-500">{PLAN_LABELS[card.plan] ?? ''}</span>
-      </div>
-      <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
-        <input type="checkbox" checked={entry.owned} onChange={onToggleOwned} className="w-4 h-4" />
-        <span className="text-[11px] text-gray-600">凸:</span>
-        <select
-          value={entry.uncap}
-          onChange={e => onSetUncap(Number(e.target.value))}
-          className="text-[11px] border rounded px-1.5 py-0.5 bg-white"
+      <div className="flex items-center gap-1.5 min-w-0">
+        {state === 'owned' && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4 shrink-0 text-green-600 sm:hidden"
+          >
+            <path d="M3 8.5l3.2 3L13 4.5" />
+          </svg>
+        )}
+        <span
+          className={`flex-1 min-w-0 truncate text-[15px] font-semibold sm:text-sm ${state === 'unowned' ? 'text-gray-400' : 'text-gray-800'}`}
+          title={card.name}
         >
-          {[0, 1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
-        </select>
+          {card.name}
+        </span>
+        {rarityBadge('sm:hidden')}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-stretch sm:gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          {rarityBadge('hidden sm:inline')}
+          <span
+            className="text-[11px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
+            style={{ backgroundColor: typeBg, color: typeText }}
+          >
+            {TYPE_LABELS[card.type] ?? card.type} {PLAN_LABELS[card.plan] ?? card.plan}
+          </span>
+        </div>
+        {/* グリッドのタイルは固定幅の帯 (200px) より狭くなるので、sm 以上はタイル幅に合わせて等分する (fluid) */}
+        <OwnershipBand
+          value={entryToBandValue(entry)}
+          onChange={onChangeState}
+          label={`${card.name} の所持状態`}
+          fluid
+        />
       </div>
     </div>
   );

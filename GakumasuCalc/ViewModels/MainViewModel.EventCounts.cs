@@ -176,6 +176,108 @@ public partial class MainViewModel
         }
     }
 
+    // ===================== シナリオごとの既定テンプレート =====================
+
+    /// <summary>HIF タブのシナリオ ID (テンプレートの plan_id と同じ)。</summary>
+    public const string HifScenarioId = "hif";
+
+    /// <summary>
+    /// イベント回数・テンプレート選択がどのシナリオ (plan_id) 向けに設定されているか (null=未設定)。
+    /// 回数の入力欄は全タブ共有なので、タブを開いたときにここと違えばそのシナリオ向けに切り替える。
+    /// </summary>
+    private string? _eventTemplatePlanId;
+
+    /// <summary>
+    /// いま開いていないシナリオのイベント回数・テンプレート選択の控え (plan_id → 状態)。
+    /// 別シナリオのタブへ移るときに控え、戻ったときに復元する (既定テンプレートで上書きしない)。
+    /// </summary>
+    private readonly Dictionary<string, EventCountSnapshot> _eventCountsByPlan = new();
+
+    /// <summary>シナリオごとに控えるイベント回数の状態。育成タイプが変わっていたら復元せず既定テンプレートを使う。</summary>
+    private sealed record EventCountSnapshot(string PlanType, string? TemplateName, AdditionalCounts Counts);
+
+    /// <summary>
+    /// シナリオのタブを開いたときに呼ぶ (Web版 setSelectedPlanId + ensureDefaultTemplate と同等)。
+    /// 初レジェンド/NIA は育成プランを切り替える。イベント回数がまだそのシナリオ向けでなければ切り替える:
+    /// 前に開いたときの状態が (同じ育成タイプで) 控えてあれば復元し、無ければシナリオ×育成タイプに合う
+    /// テンプレートの先頭を適用する。同じシナリオのままなら回数には触らない (手で変えた回数を保つ)。
+    /// </summary>
+    public void SelectScenario(string scenarioId)
+    {
+        if (string.IsNullOrEmpty(scenarioId)) return;
+
+        TrainingPlan? plan = null;
+        if (scenarioId != HifScenarioId)
+        {
+            plan = AvailablePlans.FirstOrDefault(p => p.Id == scenarioId);
+            if (plan == null) return;
+        }
+
+        bool switching = _eventTemplatePlanId != scenarioId;
+
+        // 離れるシナリオの状態を控える。プラン切替でテンプレート選択が外れる前に行う
+        if (switching && _eventTemplatePlanId != null)
+        {
+            var leaving = _eventTemplatePlanId == HifScenarioId ? _selectedHifEventTemplate : _selectedEventTemplate;
+            _eventCountsByPlan[_eventTemplatePlanId] =
+                new EventCountSnapshot(_selectedPlanType, leaving?.Name, BuildAdditionalCounts());
+        }
+
+        // HIF タブは HifVm を使うため SelectedPlan を変更しない
+        if (plan != null && !ReferenceEquals(SelectedPlan, plan))
+            SelectedPlan = plan;
+
+        if (!switching) return;
+        _eventTemplatePlanId = scenarioId;
+
+        if (_eventCountsByPlan.Remove(scenarioId, out var saved) && saved.PlanType == _selectedPlanType)
+        {
+            // 前に開いたときの状態へ戻す。日程はプランごとに保持済みなので、テンプレートの週の行動は当て直さない
+            RestoreEventTemplateSelection(saved.TemplateName);
+            ApplyCounts(saved.Counts);
+        }
+        else
+        {
+            ApplyDefaultEventTemplate();
+        }
+    }
+
+    /// <summary>
+    /// 現在のシナリオ×育成タイプに合うテンプレートの先頭 (プルダウンの一番上) を適用する。
+    /// 回数の入力欄は全タブ共有なので、もう一方のタブ側の選択表示は外す。
+    /// 合うテンプレートが無ければ選択だけ外れる (回数はそのまま)。
+    /// </summary>
+    private void ApplyDefaultEventTemplate()
+    {
+        if (_eventTemplatePlanId == null) return;
+
+        SelectedEventTemplate = null;
+        SelectedHifEventTemplate = null;
+        if (_eventTemplatePlanId == HifScenarioId)
+            SelectedHifEventTemplate = HifEventCountTemplates.FirstOrDefault();
+        else if (_eventTemplatePlanId == _selectedPlan?.Id)
+            SelectedEventTemplate = EventCountTemplates.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// 控えからテンプレート選択を復元する。バッキングフィールドへ直接入れる
+    /// (セッター経由だと ApplyEventTemplate が回数と日程を上書きするため)。
+    /// </summary>
+    private void RestoreEventTemplateSelection(string? templateName)
+    {
+        _selectedEventTemplate = null;
+        _selectedHifEventTemplate = null;
+        if (templateName != null)
+        {
+            if (_eventTemplatePlanId == HifScenarioId)
+                _selectedHifEventTemplate = HifEventCountTemplates.FirstOrDefault(t => t.Name == templateName);
+            else
+                _selectedEventTemplate = EventCountTemplates.FirstOrDefault(t => t.Name == templateName);
+        }
+        OnPropertyChanged(nameof(SelectedEventTemplate));
+        OnPropertyChanged(nameof(SelectedHifEventTemplate));
+    }
+
     private void FilterEventCountTemplates()
     {
         var planId = _selectedPlan?.Id ?? string.Empty;

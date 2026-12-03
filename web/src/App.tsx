@@ -1,11 +1,11 @@
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom'
+﻿import { BrowserRouter, Routes, Route, NavLink, Link, Navigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useAppStore } from './stores/appStore'
-import { useCalcStore } from './stores/calcStore'
 import CalculatorPage from './pages/CalculatorPage'
 import InventoryPage from './pages/InventoryPage'
 import HifPage from './pages/HifPage'
 import UsagePage from './pages/UsagePage'
+import PrivacyPage from './pages/PrivacyPage'
 import LegacyMigrationNotice from './components/LegacyMigrationNotice'
 import { siteBasePath } from './services/siteBase'
 
@@ -14,11 +14,12 @@ const DEFAULT_PATH = '/hif'
 
 function Header() {
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `hover:opacity-80 ${isActive ? 'border-b-2 border-white' : 'opacity-70'}`
+    `shrink-0 hover:opacity-80 ${isActive ? 'border-b-2 border-white' : 'opacity-70'}`
   return (
-    <header className="bg-[var(--color-accent)] text-white px-6 py-3 flex items-center gap-6">
-      <h1 className="text-lg font-bold">学マス 育成計算ツール</h1>
-      <nav className="flex gap-4">
+    // sm 未満: タイトルとタブを 2 段にし、タブは折り返さず横スクロール。sm 以上は従来どおり 1 行
+    <header className="bg-[var(--color-accent)] text-white px-4 py-2.5 flex flex-col gap-2 sm:px-6 sm:py-3 sm:flex-row sm:items-center sm:gap-6">
+      <h1 className="text-lg font-bold whitespace-nowrap shrink-0">学マス 育成計算ツール</h1>
+      <nav className="flex gap-4 overflow-x-auto whitespace-nowrap -mx-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:overflow-visible">
         <NavLink to="/hif" className={navClass}>HIF</NavLink>
         <NavLink to="/legend" className={navClass}>初レジェンド</NavLink>
         <NavLink to="/nia" className={navClass}>NIA</NavLink>
@@ -32,7 +33,7 @@ function Header() {
 function Footer() {
   return (
     <footer className="text-center text-sm text-gray-400 py-4 mt-8 border-t border-gray-200">
-      <div className="flex items-center justify-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-4">
         <a
           href="https://github.com/tyuukiti/gakumasu-calc"
           target="_blank"
@@ -49,6 +50,9 @@ function Footer() {
         >
           X @中吉
         </a>
+        <Link to="/privacy" className="hover:text-gray-600 transition-colors">
+          プライバシーポリシー
+        </Link>
       </div>
     </footer>
   )
@@ -58,13 +62,7 @@ export default function App() {
   const { isLoading, error, initialize } = useAppStore()
 
   useEffect(() => {
-    // 所持データがあれば「所持カードのみで計算」を自動ON（デスクトップ版 MainViewModel と整合）
-    initialize().then(() => {
-      const inventory = useAppStore.getState().inventory
-      if (inventory.some((e) => e.owned)) {
-        useCalcStore.getState().setOwnedOnly(true)
-      }
-    })
+    initialize()
   }, [initialize])
 
   if (isLoading) {
@@ -95,6 +93,7 @@ export default function App() {
           <Route path="/nia" element={<CalculatorPage fixedPlanId="nia" heading="NIA" />} />
           <Route path="/inventory" element={<InventoryPage />} />
           <Route path="/usage" element={<UsagePage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
         </Routes>
       </main>
       <Footer />

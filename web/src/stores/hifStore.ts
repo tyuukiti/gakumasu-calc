@@ -5,7 +5,6 @@ import type {
   TrainingPlan,
   TurnChoice,
   WeekSchedule,
-  SupportCard,
   StatusValues,
   HifPouchSelection,
 } from '../types/models';
@@ -22,6 +21,7 @@ import {
   HIF_POUCH_DEFAULT_PRESETS,
 } from '../services/hifPouch';
 import { useAppStore } from './appStore';
+import { buildCardSelectionInputs, buildUncapLevels } from '../services/inventoryCalc';
 import { useCalcStore, type HifConditionCalcFields } from './calcStore';
 import { selectMultiplePatternsHif } from '../services/cardScoring';
 import { calculate } from '../services/statusCalculation';
@@ -595,35 +595,6 @@ export function buildHifTurnChoices(
   return turnChoices;
 }
 
-function getCandidateCards(
-  allCards: SupportCard[],
-  ownedOnly: boolean,
-  contestMode: boolean,
-): SupportCard[] {
-  const inventory = useAppStore.getState().inventory;
-  let cards = allCards;
-  if (ownedOnly) {
-    const ownedIds = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
-    cards = cards.filter((c) => ownedIds.has(c.id));
-  }
-  if (contestMode) {
-    cards = cards.filter((c) => c.tag !== 'skill' && c.tag !== 'exam_item');
-  }
-  return cards;
-}
-
-function buildUncapLevels(allCards: SupportCard[], ownedOnly: boolean): Record<string, number> {
-  const inventory = useAppStore.getState().inventory;
-  if (ownedOnly) {
-    const levels: Record<string, number> = {};
-    for (const e of inventory) levels[e.card_id] = e.uncap;
-    return levels;
-  }
-  const levels: Record<string, number> = {};
-  for (const c of allCards) levels[c.id] = 4;
-  return levels;
-}
-
 /**
  * 通常のキャラに HIFボーナス (Vo/Da/Vi 上昇パネル) を合算した Character を返す。
  * デッキ選出と最終表示で同じキャラを使うために共通化。
@@ -692,7 +663,7 @@ function applySelectedPatternImpl(
   const calc = useCalcStore.getState();
   const app = useAppStore.getState();
 
-  const uncapLevels = buildUncapLevels(app.cards, calc.ownedOnly);
+  const uncapLevels = buildUncapLevels(app.cards, app.inventory, calc.ownedOnly);
   // 選択デッキの各カードは選出時に使った凸数 (uncap_level) で再計算する。通常は所持データと同値だが、
   // 共有 URL から復元した固定編成では開いた人の所持データと無関係な凸数のため、こちらを正とする。
   // レンタルは常に4凸。
@@ -1195,15 +1166,15 @@ export const useHifStore = create<HifState>((set, get) => ({
       if (calc.daSpCount > 0) spCounts['da'] = calc.daSpCount;
       if (calc.viSpCount > 0) spCounts['vi'] = calc.viSpCount;
 
-      let candidateCards = getCandidateCards(allCards, calc.ownedOnly, calc.contestMode);
-      const uncapLevels = buildUncapLevels(allCards, calc.ownedOnly);
-
-      let rentalPool: SupportCard[] | undefined;
-      if (calc.ownedOnly) {
-        rentalPool = calc.contestMode
-          ? allCards.filter((c) => c.tag !== 'skill' && c.tag !== 'exam_item')
-          : allCards;
-      }
+      // 所持データ (3状態) から候補・凸・レンタルプールを構築。確認済みが 0 件なら全カード理論値と同じ経路
+      const inputs = buildCardSelectionInputs({
+        allCards,
+        inventory,
+        ownedOnly: calc.ownedOnly,
+        contestMode: calc.contestMode,
+      });
+      let { candidateCards, rentalPool } = inputs;
+      const { uncapLevels, ownedIdSet, effectiveOwnedOnly } = inputs;
 
       // 除外カードを候補・レンタルプールから除去（必須カードは相互排他のため除外集合に含まれない）
       if (calc.excludedCardIds.length > 0) {
@@ -1219,8 +1190,7 @@ export const useHifStore = create<HifState>((set, get) => ({
         const requiredIdSet = new Set(requiredCardIds);
         const candidateIdSet = new Set(candidateCards.map((c) => c.id));
 
-        if (calc.ownedOnly) {
-          const ownedIdSet = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
+        if (effectiveOwnedOnly) {
           for (const card of allCards) {
             if (requiredIdSet.has(card.id) && ownedIdSet.has(card.id) && !candidateIdSet.has(card.id)) {
               candidateCards.push(card);
@@ -1243,9 +1213,8 @@ export const useHifStore = create<HifState>((set, get) => ({
         }
       }
 
-      if (requiredCardIds != null && calc.ownedOnly) {
-        const ownedIds = new Set(inventory.filter((e) => e.owned).map((e) => e.card_id));
-        const notOwnedCount = requiredCardIds.filter((id) => !ownedIds.has(id)).length;
+      if (requiredCardIds != null && effectiveOwnedOnly) {
+        const notOwnedCount = requiredCardIds.filter((id) => !ownedIdSet.has(id)).length;
         if (notOwnedCount > 1) {
           set({ errorMessage: '未所持の必須カードは最大1枚です（レンタル枠使用）' });
           return;
@@ -1395,6 +1364,7 @@ export const useHifStore = create<HifState>((set, get) => ({
           // キャラ・メモリー併用の有無
           has_character: !!calc.selectedCharacterId,
           owned_only: calc.ownedOnly,
+          owned_only_effective: effectiveOwnedOnly,
           contest_mode: calc.contestMode,
         });
       } else {

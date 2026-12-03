@@ -87,6 +87,17 @@ const ROUTES = [
       'コンテストモードを有効にすると、スキルカード付き・コンテストアイテム付きのサポートカードを編成候補から除外して、メモリー育成向けの編成を計算します。ご要望や不具合は GitHub の Issue で受け付けています。',
     ],
   },
+  {
+    path: 'privacy',
+    title: 'プライバシーポリシー | GakumasuCalc（学マス サポカ最適化計算ツール）',
+    description:
+      'GakumasuCalc のプライバシーポリシー。Google アナリティクスによるアクセス解析、外部に送信される情報とその送信先・利用目的、ブラウザに保存するデータについて説明します。',
+    heading: 'プライバシーポリシー',
+    intro: [
+      '当サイトは Google アナリティクス（GA4）でアクセス解析を行っています。閲覧ページや操作内容が Cookie 等を用いて Google LLC に送信され、利用状況の把握と機能改善に使われます。',
+      '所持カードや各種設定はブラウザ内（localStorage）に保存され、当サイトのサーバーには送信しません。',
+    ],
+  },
 ]
 
 const escapeHtml = (s) =>
@@ -162,7 +173,7 @@ function buildSitemap() {
     `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`
   const urls = [
     entry(`${SITE}/`, '1.0'),
-    ...ROUTES.map((r) => entry(`${SITE}/${r.path}`, r.path === 'usage' ? '0.5' : '0.8')),
+    ...ROUTES.map((r) => entry(`${SITE}/${r.path}`, r.path === 'usage' || r.path === 'privacy' ? '0.5' : '0.8')),
   ]
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }

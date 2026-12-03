@@ -1,6 +1,7 @@
 import { useHifStore } from '../../stores/hifStore';
 import { useAppStore } from '../../stores/appStore';
 import { getFinalCapBonus } from '../../types/hifBonus';
+import RecalcIndicator from '../calculator/RecalcIndicator';
 
 const STAT_CONFIG = [
   { key: 'vo' as const, label: 'Vocal', color: 'var(--color-vo)', bgColor: 'var(--color-vo-bg)' },
@@ -35,7 +36,11 @@ export default function HifResultDisplay() {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-gray-700">計算結果</h3>
+      {/* 「再計算中…」は見出しと同じ行に出す (独立行にすると出入りのたびに下の内容が上下にずれる) */}
+      <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        計算結果
+        <RecalcIndicator className="font-normal" />
+      </h3>
       {STAT_CONFIG.map(({ key, label, color, bgColor }) => {
         const rawValue = final_status[key];
         const cappedValue = cap(rawValue);

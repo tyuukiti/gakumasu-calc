@@ -150,16 +150,11 @@ public partial class MainViewModel
         var lessonWeekCount = _selectedPlan.Schedule.Count(w => w.Lessons.Count > 0);
 
         var additional = BuildAdditionalCounts();
-        var candidateCards = GetCandidateCards();
-        var uncapLevels = BuildUncapLevels();
-
-        List<SupportCard>? rentalPool = null;
-        if (OwnedOnly)
-        {
-            rentalPool = ContestMode
-                ? _allCards.Where(c => c.Tag is not ("skill" or "exam_item")).ToList()
-                : _allCards;
-        }
+        // 所持データ (3状態) から候補・凸・レンタルプールを構築。確認済みが 0 件なら全カード理論値と同じ経路
+        var inputs = BuildCardSelectionInputs();
+        var candidateCards = inputs.CandidateCards;
+        var uncapLevels = inputs.UncapLevels;
+        var rentalPool = inputs.RentalPool;
 
         // 除外カードを候補・レンタルプールから除去
         if (ExcludedCards.Count > 0)
@@ -175,9 +170,9 @@ public partial class MainViewModel
         {
             var requiredIdSet = requiredCardIds.ToHashSet();
             var candidateIdSet = candidateCards.Select(c => c.Id).ToHashSet();
-            if (OwnedOnly)
+            if (inputs.EffectiveOwnedOnly)
             {
-                var ownedIdSet = _inventory.Where(e => e.Owned).Select(e => e.CardId).ToHashSet();
+                var ownedIdSet = inputs.OwnedIdSet;
                 foreach (var card in _allCards.Where(c => requiredIdSet.Contains(c.Id) && ownedIdSet.Contains(c.Id)))
                     if (!candidateIdSet.Contains(card.Id)) candidateCards.Add(card);
                 if (rentalPool != null)
@@ -199,9 +194,9 @@ public partial class MainViewModel
         if (DaSpCount > 0) spCounts["da"] = DaSpCount;
         if (ViSpCount > 0) spCounts["vi"] = ViSpCount;
 
-        if (OwnedOnly && requiredCardIds.Count > 0)
+        if (inputs.EffectiveOwnedOnly && requiredCardIds.Count > 0)
         {
-            var ownedIds = _inventory.Where(e => e.Owned).Select(e => e.CardId).ToHashSet();
+            var ownedIds = inputs.OwnedIdSet;
             int notOwnedCount = requiredCardIds.Count(id => !ownedIds.Contains(id));
             if (notOwnedCount > 1)
             {

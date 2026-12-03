@@ -1,13 +1,15 @@
-import { useRef } from 'react';
+﻿import { useRef } from 'react';
 
 interface Props {
   onExport: () => void;
   onImport: (json: string) => void;
   onSelectAll: () => void;
   onDeselectAll: () => void;
+  /** 表示中のカードを未確認に戻す */
+  onResetUnknown: () => void;
 }
 
-export default function ImportExportPanel({ onExport, onImport, onSelectAll, onDeselectAll }: Props) {
+export default function ImportExportPanel({ onExport, onImport, onSelectAll, onDeselectAll, onResetUnknown }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -32,6 +34,9 @@ export default function ImportExportPanel({ onExport, onImport, onSelectAll, onD
       </button>
       <button onClick={onDeselectAll} className={`${btnClass} bg-gray-200 hover:bg-gray-300`}>
         表示を全未所持
+      </button>
+      <button onClick={onResetUnknown} className={`${btnClass} bg-gray-200 hover:bg-gray-300`}>
+        表示を全未確認
       </button>
       <button onClick={onExport} className={`${btnClass} bg-[var(--color-accent)] text-white hover:opacity-90`}>
         JSONエクスポート

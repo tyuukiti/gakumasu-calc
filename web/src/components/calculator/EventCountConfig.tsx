@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { useCalcStore, MAX_EVENT_COUNT_PRESETS } from '../../stores/calcStore';
+import { filterEventTemplates } from '../../services/eventTemplates';
 import { trackEvent, trackFunnelStep } from '../../utils/analytics';
 import Accordion from '../Accordion';
 
@@ -30,12 +31,6 @@ const COUNT_LABELS: { key: string; label: string }[] = [
   { key: 'consultation_drink', label: '相談Pドリンク交換' },
 ];
 
-const PLAN_TYPE_KEYWORDS: Record<string, string> = {
-  sense: 'センス',
-  logic: 'ロジック',
-  anomaly: 'アノマリー',
-};
-
 interface Props {
   /** テンプレート絞り込み用の plan_id 上書き (HIFタブでは "hif" を渡す) */
   planIdOverride?: string;
@@ -63,12 +58,8 @@ export default function EventCountConfig({ planIdOverride, autoCounts }: Props =
   const deleteEventCountPreset = useCalcStore((s) => s.deleteEventCountPreset);
 
   const effectivePlanId = planIdOverride ?? selectedPlanId;
-  const planTypeKeyword = PLAN_TYPE_KEYWORDS[selectedPlanType];
-  const filteredTemplates = templates.filter((t) => {
-    if (t.plan_id && t.plan_id !== effectivePlanId) return false;
-    if (planTypeKeyword && !t.name.includes(planTypeKeyword)) return false;
-    return true;
-  });
+  // 並びの先頭が既定の選択 (タブを開いたとき・育成タイプを変えたときにストアが適用する)
+  const filteredTemplates = filterEventTemplates(templates, effectivePlanId, selectedPlanType);
 
   return (
     <div className="space-y-2">

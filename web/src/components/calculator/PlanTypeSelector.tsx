@@ -13,11 +13,12 @@ export default function PlanTypeSelector() {
   const setSelectedPlanType = useCalcStore((s) => s.setSelectedPlanType);
 
   return (
-    <div className="flex items-center gap-3">
+    // 狭幅では選択肢が見出しの横に収まらないので、選択肢の並びごと次の行へ送る (文字の途中で折り返さない)
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <label className="text-sm font-semibold text-gray-700 shrink-0">育成タイプ</label>
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
         {PLAN_TYPES.map(({ value, label }) => (
-          <label key={value} className="flex items-center gap-1.5 cursor-pointer">
+          <label key={value} className="flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
             <input
               type="radio"
               name="planType"
