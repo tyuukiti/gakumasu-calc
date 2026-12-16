@@ -3838,3 +3838,43 @@ support_cards:
     stat: da
     values: [50, 75, 75, 75, 100]
     value_type: event_param_boost
+- id: SP_SSR_0120
+  name: いらっしゃい、りんちゃん
+  rarity: SSR
+  type: vi
+  plan: logic
+  tag: produce_item
+  effects:
+  - trigger: equip
+    stat: vi
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: vi
+    values: [6.5, 7, 7.5, 8, 8.5]
+    value_type: para_bonus
+  - trigger: vi_sp_end
+    stat: vi
+    values: [13, 13, 17, 17, 17]
+    value_type: flat
+  - trigger: skill_enhance
+    stat: vi
+    values: [3, 3, 3, 4, 4]
+    value_type: flat
+  - trigger: activity_supply
+    stat: vi
+    values: [12, 12, 12, 12, 17]
+    value_type: flat
+  - trigger: skill_acquire
+    stat: vi
+    values: [30, 30, 30, 30, 30]
+    value_type: flat
+    max_count: 2
+    condition: vi>=400
+    description: ぴったり手土産 (ロジックのスキルカード獲得時・ビジュアル400以上・プロデュース中2回)
+    source: item
+  - trigger: equip
+    stat: vi
+    values: [50, 75, 75, 75, 100]
+    value_type: event_param_boost

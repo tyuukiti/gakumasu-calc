@@ -2925,3 +2925,43 @@ support_cards:
     stat: vo
     values: [50, 50, 75, 75, 100]
     value_type: event_param_boost
+- id: SP_SR_0086
+  name: 楽しく悩もう
+  rarity: SR
+  type: vo
+  plan: logic
+  tag: produce_item
+  effects:
+  - trigger: equip
+    stat: vo
+    values: [15, 15, 15, 15, 15]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: vo
+    values: [4.4, 4.9, 5.4, 5.9, 6.4]
+    value_type: para_bonus
+  - trigger: vo_sp_end
+    stat: vo
+    values: [7, 13, 13, 13, 13]
+    value_type: flat
+  - trigger: class_end
+    stat: vo
+    values: [3, 3, 3, 3, 5]
+    value_type: flat
+  - trigger: motivation_acquire
+    stat: vo
+    values: [2, 2, 2, 3, 3]
+    value_type: flat
+  - trigger: class_end
+    stat: vo
+    values: [15, 15, 15, 15, 15]
+    value_type: flat
+    max_count: 3
+    condition: vo>=400
+    description: じっくり材料調達 (授業・営業終了時・ボーカル400以上・プロデュース中3回)
+    source: item
+  - trigger: equip
+    stat: vo
+    values: [50, 50, 75, 75, 100]
+    value_type: event_param_boost
