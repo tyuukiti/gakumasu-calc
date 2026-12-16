@@ -81,9 +81,9 @@
         "SP_SSR_0094",
         "SP_SSR_0097",
         "SP_SSR_0110",
-        "SP_SSR_0113"
+        "SP_SSR_0120"
       ],
-      "total": 5380,
+      "total": 5394,
       "rental": null
     },
     {
@@ -93,9 +93,9 @@
         "SP_SSR_0094",
         "SP_SSR_0097",
         "SP_SSR_0110",
-        "SP_SSR_0113"
+        "SP_SSR_0120"
       ],
-      "total": 5380,
+      "total": 5394,
       "rental": null
     },
     {
@@ -141,11 +141,11 @@
         "SP_SSR_0094",
         "SP_SSR_0108",
         "SP_SSR_0110",
-        "SP_SSR_0113",
         "SP_SSR_0114",
-        "SP_SSR_0118"
+        "SP_SSR_0118",
+        "SP_SSR_0120"
       ],
-      "total": 5543,
+      "total": 5557,
       "rental": null
     },
     {
@@ -153,11 +153,11 @@
         "SP_SSR_0094",
         "SP_SSR_0108",
         "SP_SSR_0110",
-        "SP_SSR_0113",
         "SP_SSR_0114",
-        "SP_SSR_0118"
+        "SP_SSR_0118",
+        "SP_SSR_0120"
       ],
-      "total": 5543,
+      "total": 5557,
       "rental": null
     },
     {
@@ -450,14 +450,14 @@
   "hif_vivo": [
     {
       "ids": [
-        "SP_SSR_0058",
-        "SP_SSR_0064",
-        "SP_SSR_0067",
         "SP_SSR_0094",
         "SP_SSR_0108",
-        "SP_SSR_0110"
+        "SP_SSR_0110",
+        "SP_SSR_0113",
+        "SP_SSR_0114",
+        "SP_SSR_0120"
       ],
-      "total": 3730,
+      "total": 3732,
       "rental": null
     },
     {
@@ -467,83 +467,83 @@
         "SP_SSR_0094",
         "SP_SSR_0110",
         "SP_SSR_0113",
-        "SP_SSR_0114"
+        "SP_SSR_0120"
       ],
-      "total": 3627,
+      "total": 3634,
       "rental": null
     },
     {
       "ids": [
-        "SP_SSR_0058",
-        "SP_SSR_0064",
-        "SP_SSR_0067",
         "SP_SSR_0094",
         "SP_SSR_0108",
-        "SP_SSR_0110"
+        "SP_SSR_0110",
+        "SP_SSR_0113",
+        "SP_SSR_0114",
+        "SP_SSR_0120"
       ],
-      "total": 3730,
+      "total": 3732,
       "rental": null
     },
     {
       "ids": [
-        "SP_SSR_0058",
-        "SP_SSR_0064",
-        "SP_SSR_0067",
         "SP_SSR_0094",
         "SP_SSR_0108",
-        "SP_SSR_0110"
+        "SP_SSR_0110",
+        "SP_SSR_0113",
+        "SP_SSR_0114",
+        "SP_SSR_0120"
       ],
-      "total": 3730,
+      "total": 3732,
       "rental": null
     }
   ],
   "hif_vida": [
     {
       "ids": [
-        "SP_SSR_0058",
         "SP_SSR_0067",
         "SP_SSR_0089",
         "SP_SSR_0094",
         "SP_SSR_0110",
-        "SP_SSR_0113"
+        "SP_SSR_0113",
+        "SP_SSR_0120"
       ],
-      "total": 3655,
+      "total": 3663,
       "rental": null
     },
     {
       "ids": [
         "SP_SSR_0056",
-        "SP_SSR_0067",
         "SP_SSR_0071",
         "SP_SSR_0094",
         "SP_SSR_0110",
-        "SP_SSR_0113"
+        "SP_SSR_0113",
+        "SP_SSR_0120"
       ],
-      "total": 3643,
+      "total": 3670,
       "rental": null
     },
     {
       "ids": [
         "SP_SSR_0058",
-        "SP_SSR_0064",
         "SP_SSR_0067",
         "SP_SSR_0094",
         "SP_SSR_0110",
-        "SP_SSR_0113"
+        "SP_SSR_0113",
+        "SP_SSR_0120"
       ],
-      "total": 3704,
+      "total": 3724,
       "rental": null
     },
     {
       "ids": [
         "SP_SSR_0058",
-        "SP_SSR_0064",
         "SP_SSR_0067",
         "SP_SSR_0094",
         "SP_SSR_0110",
-        "SP_SSR_0113"
+        "SP_SSR_0113",
+        "SP_SSR_0120"
       ],
-      "total": 3704,
+      "total": 3724,
       "rental": null
     }
   ],
