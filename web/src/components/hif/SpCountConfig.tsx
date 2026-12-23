@@ -1,14 +1,13 @@
 import { useCalcStore } from '../../stores/calcStore';
+import { STAT_TEXT, STAT_BG } from '../../utils/cardDisplay';
 
 const STAT_CONFIG: {
   key: 'vo' | 'da' | 'vi';
   label: string;
-  color: string;
-  bgColor: string;
 }[] = [
-  { key: 'vo', label: 'Vocal', color: 'var(--color-vo-text)', bgColor: 'var(--color-vo-bg)' },
-  { key: 'da', label: 'Dance', color: 'var(--color-da-text)', bgColor: 'var(--color-da-bg)' },
-  { key: 'vi', label: 'Visual', color: 'var(--color-vi-text)', bgColor: 'var(--color-vi-bg)' },
+  { key: 'vo', label: 'Vocal' },
+  { key: 'da', label: 'Dance' },
+  { key: 'vi', label: 'Visual' },
 ];
 
 /**
@@ -27,13 +26,13 @@ export default function SpCountConfig() {
     <div className="space-y-2">
       <label className="text-sm font-semibold text-gray-700">SP枚数設定</label>
       <div className="space-y-2">
-        {STAT_CONFIG.map(({ key, label, color, bgColor }) => (
+        {STAT_CONFIG.map(({ key, label }) => (
           <div
             key={key}
             className="flex items-center gap-3 rounded-md px-3 py-2"
-            style={{ backgroundColor: bgColor }}
+            style={{ backgroundColor: STAT_BG[key] }}
           >
-            <span className="w-16 text-sm font-bold" style={{ color }}>
+            <span className="w-16 text-sm font-bold" style={{ color: STAT_TEXT[key] }}>
               {label}
             </span>
             <label className="flex items-center gap-1.5 text-sm text-gray-600 ml-auto">

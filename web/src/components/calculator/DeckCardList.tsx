@@ -2,7 +2,7 @@
 import { useCalcStore } from '../../stores/calcStore';
 import type { CardScore } from '../../types/results';
 import { trackEvent } from '../../utils/analytics';
-import { TYPE_BG, TYPE_TEXT, TYPE_LABELS, PLAN_LABELS_SHORT, STAT_COLORS } from '../../utils/cardDisplay';
+import { TYPE_BG, TYPE_TEXT, TYPE_LABELS, PLAN_LABELS_SHORT, STAT_TEXT } from '../../utils/cardDisplay';
 import AbilitySummaryRow from '../AbilitySummaryRow';
 import DeckCardOwnershipBand, { UnknownBadge } from './DeckCardOwnershipBand';
 import RecalcIndicator from './RecalcIndicator';
@@ -12,14 +12,14 @@ function BreakdownPanel({ cs }: { cs: CardScore }) {
   return (
     <div className="px-3 pb-2 text-xs space-y-1">
       <div className="flex gap-3 font-mono text-gray-600">
-        <span style={{ color: STAT_COLORS.vo }}>Vo:{cs.raw_vo}</span>
-        <span style={{ color: STAT_COLORS.da }}>Da:{cs.raw_da}</span>
-        <span style={{ color: STAT_COLORS.vi }}>Vi:{cs.raw_vi}</span>
+        <span style={{ color: STAT_TEXT.vo }}>Vo:{cs.raw_vo}</span>
+        <span style={{ color: STAT_TEXT.da }}>Da:{cs.raw_da}</span>
+        <span style={{ color: STAT_TEXT.vi }}>Vi:{cs.raw_vi}</span>
       </div>
       {cs.breakdowns.map((b, i) => (
         <div key={i} className="flex justify-between font-mono text-gray-500">
           <span className="truncate mr-2">{b.reason}</span>
-          <span className="shrink-0" style={{ color: STAT_COLORS[b.stat] }}>
+          <span className="shrink-0" style={{ color: STAT_TEXT[b.stat] }}>
             {b.value === 0 ? '' : (b.value > 0 ? '+' : '') + b.value}
           </span>
         </div>

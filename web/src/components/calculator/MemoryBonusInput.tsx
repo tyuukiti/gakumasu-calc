@@ -3,19 +3,14 @@ import { useCalcStore, MAX_MEMORY_PRESETS } from '../../stores/calcStore';
 import type { MemoryBonus, MemoryBonusType } from '../../types/models';
 import { summarizeMemoryBonuses, type MemoryStat } from '../../services/memoryBonus';
 import Accordion from '../Accordion';
+import { STAT_TEXT } from '../../utils/cardDisplay';
 
-const STAT_LABELS: { key: 'vo' | 'da' | 'vi'; label: string; color: string }[] = [
-  { key: 'vo', label: 'Vocal', color: 'var(--color-vo, #FF6B8A)' },
-  { key: 'da', label: 'Dance', color: 'var(--color-da, #6B9FFF)' },
-  { key: 'vi', label: 'Visual', color: 'var(--color-vi, #FFD36B)' },
+const STAT_LABELS: { key: 'vo' | 'da' | 'vi'; label: string }[] = [
+  { key: 'vo', label: 'Vocal' },
+  { key: 'da', label: 'Dance' },
+  { key: 'vi', label: 'Visual' },
 ];
 
-/** 見出し (薄灰の背景上の小さい文字) 用。明色の --color-vo 等は特に Vi の黄色が読みにくいので濃色の -text を使う */
-const STAT_TEXT_COLORS: Record<MemoryStat, string> = {
-  vo: 'var(--color-vo-text)',
-  da: 'var(--color-da-text)',
-  vi: 'var(--color-vi-text)',
-};
 const STAT_SHORT_LABELS: Record<MemoryStat, string> = { vo: 'Vo', da: 'Da', vi: 'Vi' };
 
 /** 折りたたみ見出しの状態表示: 設定済みなら属性別の合計値を属性色のラベル付きで並べる (枚数は出さない) */
@@ -26,7 +21,7 @@ function renderMemoryStatus(list: MemoryBonus[]): ReactNode {
   return summary.map((s, i) => (
     <Fragment key={s.stat}>
       {i > 0 && ' / '}
-      <span style={{ color: STAT_TEXT_COLORS[s.stat] }}>{STAT_SHORT_LABELS[s.stat]}</span> {s.text}
+      <span style={{ color: STAT_TEXT[s.stat] }}>{STAT_SHORT_LABELS[s.stat]}</span> {s.text}
     </Fragment>
   ));
 }
@@ -91,7 +86,7 @@ export default function MemoryBonusInput() {
               <span
                 key={s.key}
                 className="text-center text-[11px] font-semibold"
-                style={{ color: s.color }}
+                style={{ color: STAT_TEXT[s.key] }}
               >
                 {s.label}
               </span>

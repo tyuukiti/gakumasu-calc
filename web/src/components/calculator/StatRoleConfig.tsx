@@ -1,17 +1,16 @@
 import { useCalcStore } from '../../stores/calcStore';
 import type { RoleType } from '../../types/enums';
+import { STAT_TEXT, STAT_BG } from '../../utils/cardDisplay';
 
 const ROLES: RoleType[] = ['メイン1', 'メイン2', 'サブ'];
 
 const STAT_CONFIG: {
   key: 'vo' | 'da' | 'vi';
   label: string;
-  color: string;
-  bgColor: string;
 }[] = [
-  { key: 'vo', label: 'Vocal', color: 'var(--color-vo)', bgColor: 'var(--color-vo-bg)' },
-  { key: 'da', label: 'Dance', color: 'var(--color-da)', bgColor: 'var(--color-da-bg)' },
-  { key: 'vi', label: 'Visual', color: 'var(--color-vi)', bgColor: 'var(--color-vi-bg)' },
+  { key: 'vo', label: 'Vocal' },
+  { key: 'da', label: 'Dance' },
+  { key: 'vi', label: 'Visual' },
 ];
 
 export default function StatRoleConfig() {
@@ -31,15 +30,15 @@ export default function StatRoleConfig() {
     <div className="space-y-2">
       <label className="text-sm font-semibold text-gray-700">属性設定</label>
       <div className="space-y-2">
-        {STAT_CONFIG.map(({ key, label, color, bgColor }) => (
+        {STAT_CONFIG.map(({ key, label }) => (
           <div
             key={key}
             className="flex items-center gap-3 rounded-md px-3 py-2"
-            style={{ backgroundColor: bgColor }}
+            style={{ backgroundColor: STAT_BG[key] }}
           >
             <span
               className="w-16 text-sm font-bold"
-              style={{ color }}
+              style={{ color: STAT_TEXT[key] }}
             >
               {label}
             </span>

@@ -3,17 +3,11 @@ import type { ExamAllocationPreset } from '../../stores/hifStore';
 import { useHifStore } from '../../stores/hifStore';
 import { useAppStore } from '../../stores/appStore';
 import ExamRatioBar from './ExamRatioBar';
+import { STAT_TEXT, STAT_BAR } from '../../utils/cardDisplay';
 
 type Stat = 'vo' | 'da' | 'vi';
 const STATS: Stat[] = ['vo', 'da', 'vi'];
 const STAT_LABEL: Record<Stat, string> = { vo: 'Vo', da: 'Da', vi: 'Vi' };
-
-/** ドット等に使用する、属性ごとのCSS変数マッピング */
-const STAT_COLOR_VAR: Record<Stat, string> = {
-  vo: 'var(--color-vo-text)',
-  da: 'var(--color-da-text)',
-  vi: 'var(--color-vi-text)',
-};
 
 /** 2分割プリセット (VoDa → VoVi → DaVi の順) */
 const SPLIT_PRESETS: Array<{ preset: ExamAllocationPreset; a: Stat; b: Stat }> = [
@@ -79,7 +73,7 @@ export default function HifBulkSettings() {
               }}
             >
               {STATS.map((s) => (
-                <option key={s} value={s} style={{ color: STAT_COLOR_VAR[s] }}>{STAT_LABEL[s]}</option>
+                <option key={s} value={s} style={{ color: STAT_TEXT[s] }}>{STAT_LABEL[s]}</option>
               ))}
             </select>
           </label>
@@ -91,7 +85,7 @@ export default function HifBulkSettings() {
               onChange={(e) => setBulk({ mainStat: bulk.mainStat, subStat: e.target.value as Stat })}
             >
               {subOptions.map((s) => (
-                <option key={s} value={s} style={{ color: STAT_COLOR_VAR[s] }}>{STAT_LABEL[s]}</option>
+                <option key={s} value={s} style={{ color: STAT_TEXT[s] }}>{STAT_LABEL[s]}</option>
               ))}
             </select>
           </label>
@@ -118,7 +112,7 @@ export default function HifBulkSettings() {
               onChange={(e) => setBulkClass(e.target.value as Stat)}
             >
               {STATS.map((s) => (
-                <option key={s} value={s} style={{ color: STAT_COLOR_VAR[s] }}>{STAT_LABEL[s]}</option>
+                <option key={s} value={s} style={{ color: STAT_TEXT[s] }}>{STAT_LABEL[s]}</option>
               ))}
             </select>
           </label>
@@ -147,7 +141,7 @@ export default function HifBulkSettings() {
                   onClick={() => applyExam(`${s}_all` as ExamAllocationPreset)}
                   className={btnBaseClass}
                 >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: STAT_COLOR_VAR[s] }} />
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: STAT_BAR[s] }} />
                   {STAT_LABEL[s]} 全振り
                 </button>
               ))}
@@ -163,8 +157,8 @@ export default function HifBulkSettings() {
                   className={btnBaseClass}
                 >
                   <div className="flex gap-0.5 shrink-0">
-                    <span className="w-1.5 h-3 rounded-l-sm" style={{ backgroundColor: STAT_COLOR_VAR[a] }} />
-                    <span className="w-1.5 h-3 rounded-r-sm" style={{ backgroundColor: STAT_COLOR_VAR[b] }} />
+                    <span className="w-1.5 h-3 rounded-l-sm" style={{ backgroundColor: STAT_BAR[a] }} />
+                    <span className="w-1.5 h-3 rounded-r-sm" style={{ backgroundColor: STAT_BAR[b] }} />
                   </div>
                   <span>{STAT_LABEL[a]}{STAT_LABEL[b]} 2極</span>
                 </button>
@@ -174,7 +168,7 @@ export default function HifBulkSettings() {
             <button type="button" onClick={() => applyExam('equal')} className={btnBaseClass}>
               <div className="flex gap-0.5 shrink-0">
                 {STATS.map((s) => (
-                  <span key={s} className="w-1 h-3 rounded-sm" style={{ backgroundColor: STAT_COLOR_VAR[s] }} />
+                  <span key={s} className="w-1 h-3 rounded-sm" style={{ backgroundColor: STAT_BAR[s] }} />
                 ))}
               </div>
               均等 3分割
@@ -196,7 +190,7 @@ export default function HifBulkSettings() {
                   <span className="text-gray-600 italic">{e.name}</span>
                   <span className="flex gap-2">
                     {STATS.map((s) => (
-                      <span key={s} style={{ color: STAT_COLOR_VAR[s] }}>
+                      <span key={s} style={{ color: STAT_TEXT[s] }}>
                         {STAT_LABEL[s]} {a[s]}
                       </span>
                     ))}

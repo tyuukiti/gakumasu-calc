@@ -1,15 +1,10 @@
 import { useRef } from 'react';
 import type { ExamAllocation } from '../../stores/hifStore';
+import { STAT_BG, STAT_TEXT } from '../../utils/cardDisplay';
 
 type Stat = 'vo' | 'da' | 'vi';
 const STAT_ORDER: Stat[] = ['vo', 'da', 'vi'];
 const STAT_LABEL: Record<Stat, string> = { vo: 'Vo', da: 'Da', vi: 'Vi' };
-/** バー塗り用（明るい配色） */
-const STAT_FILL: Record<Stat, string> = {
-  vo: 'var(--color-vo)',
-  da: 'var(--color-da)',
-  vi: 'var(--color-vi)',
-};
 
 /**
  * 全試験共通の配分比率を 1本のバーで編集するコントロール。合計は常に100。
@@ -92,10 +87,10 @@ export default function ExamRatioBar({
       {segs.map((g) => (
         <div
           key={g.s}
-          className="absolute inset-y-0 flex items-center justify-center text-[11px] font-bold text-white"
-          style={{ left: `${g.left}%`, width: `${g.width}%`, backgroundColor: STAT_FILL[g.s] }}
+          className="absolute inset-y-0 flex items-center justify-center text-[11px] font-bold"
+          style={{ left: `${g.left}%`, width: `${g.width}%`, backgroundColor: STAT_BG[g.s], color: STAT_TEXT[g.s] }}
         >
-          {g.width > 14 && <span className="drop-shadow">{STAT_LABEL[g.s]} {ratio[g.s]}%</span>}
+          {g.width > 14 && <span>{STAT_LABEL[g.s]} {ratio[g.s]}%</span>}
         </div>
       ))}
       {boundaries.map((h) => (

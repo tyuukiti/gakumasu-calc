@@ -230,7 +230,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Vocal" FontSize="13" FontWeight="Bold"
-                                       Foreground="{StaticResource VoBrushDark}" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource VoTextBrush}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="SP率枚数" FontSize="12" Foreground="#555" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <views:NumberSpinner Value="{Binding VoSpCount}" Minimum="0" Maximum="6" Width="64"/>
@@ -246,7 +246,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Dance" FontSize="13" FontWeight="Bold"
-                                       Foreground="{StaticResource DaBrushDark}" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource DaTextBrush}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="SP率枚数" FontSize="12" Foreground="#555" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <views:NumberSpinner Value="{Binding DaSpCount}" Minimum="0" Maximum="6" Width="64"/>
@@ -262,7 +262,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Visual" FontSize="13" FontWeight="Bold"
-                                       Foreground="{StaticResource ViBrushDark}" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource ViTextBrush}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="SP率枚数" FontSize="12" Foreground="#555" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <views:NumberSpinner Value="{Binding ViSpCount}" Minimum="0" Maximum="6" Width="64"/>
@@ -440,11 +440,11 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="1" Text="Vocal" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{StaticResource VoBrush}" HorizontalAlignment="Center"/>
+                                       Foreground="{StaticResource VoTextBrush}" HorizontalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="Dance" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{StaticResource DaBrush}" HorizontalAlignment="Center"/>
+                                       Foreground="{StaticResource DaTextBrush}" HorizontalAlignment="Center"/>
                             <TextBlock Grid.Column="3" Text="Visual" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{StaticResource ViBrush}" HorizontalAlignment="Center"/>
+                                       Foreground="{StaticResource ViTextBrush}" HorizontalAlignment="Center"/>
                         </Grid>
                         <!-- 4スロット -->
                         <ItemsControl ItemsSource="{Binding MemoryBonuses}">
@@ -881,26 +881,26 @@
                             <ColumnDefinition Width="36"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Vocal" FontSize="14" FontWeight="Bold"
-                                   Foreground="{StaticResource VoBrush}" VerticalAlignment="Center"/>
+                                   Foreground="{StaticResource VoTextBrush}" VerticalAlignment="Center"/>
                         <Border Grid.Column="1" Height="24" CornerRadius="12"
                                 Background="#F0F0F0" ClipToBounds="True">
                             <Grid>
-                                <!-- 合計バー(暗色)：差分が右端に暗く見える -->
+                                <!-- 合計バー(文字色)：キャラ補正分が右端に濃く見える -->
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="{Binding VoBarColumn}"/>
                                         <ColumnDefinition Width="{Binding VoBarColumnRemain}"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="{StaticResource VoBrushDark}"
+                                    <Border Grid.Column="0" Background="{StaticResource VoTextBrush}"
                                             CornerRadius="12"/>
                                 </Grid>
-                                <!-- 補正なしバー(通常色)を上に重ねる -->
+                                <!-- 補正なしバー(バー色)を上に重ねる -->
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="{Binding VoBarColumnBase}"/>
                                         <ColumnDefinition Width="{Binding VoBarColumnBaseRemain}"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="{StaticResource VoBrush}"
+                                    <Border Grid.Column="0" Background="{StaticResource VoBarBrush}"
                                             CornerRadius="12"/>
                                 </Grid>
                             </Grid>
@@ -940,7 +940,7 @@
                             <ColumnDefinition Width="36"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Dance" FontSize="14" FontWeight="Bold"
-                                   Foreground="{StaticResource DaBrush}" VerticalAlignment="Center"/>
+                                   Foreground="{StaticResource DaTextBrush}" VerticalAlignment="Center"/>
                         <Border Grid.Column="1" Height="24" CornerRadius="12"
                                 Background="#F0F0F0">
                             <Grid>
@@ -949,7 +949,7 @@
                                         <ColumnDefinition Width="{Binding DaBarColumn}"/>
                                         <ColumnDefinition Width="{Binding DaBarColumnRemain}"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="{StaticResource DaBrushDark}"
+                                    <Border Grid.Column="0" Background="{StaticResource DaTextBrush}"
                                             CornerRadius="12"/>
                                 </Grid>
                                 <Grid>
@@ -957,7 +957,7 @@
                                         <ColumnDefinition Width="{Binding DaBarColumnBase}"/>
                                         <ColumnDefinition Width="{Binding DaBarColumnBaseRemain}"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="{StaticResource DaBrush}"
+                                    <Border Grid.Column="0" Background="{StaticResource DaBarBrush}"
                                             CornerRadius="12"/>
                                 </Grid>
                             </Grid>
@@ -997,7 +997,7 @@
                             <ColumnDefinition Width="36"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Visual" FontSize="14" FontWeight="Bold"
-                                   Foreground="{StaticResource ViBrush}" VerticalAlignment="Center"/>
+                                   Foreground="{StaticResource ViTextBrush}" VerticalAlignment="Center"/>
                         <Border Grid.Column="1" Height="24" CornerRadius="12"
                                 Background="#F0F0F0">
                             <Grid>
@@ -1006,7 +1006,7 @@
                                         <ColumnDefinition Width="{Binding ViBarColumn}"/>
                                         <ColumnDefinition Width="{Binding ViBarColumnRemain}"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="{StaticResource ViBrushDark}"
+                                    <Border Grid.Column="0" Background="{StaticResource ViTextBrush}"
                                             CornerRadius="12"/>
                                 </Grid>
                                 <Grid>
@@ -1014,7 +1014,7 @@
                                         <ColumnDefinition Width="{Binding ViBarColumnBase}"/>
                                         <ColumnDefinition Width="{Binding ViBarColumnBaseRemain}"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="{StaticResource ViBrush}"
+                                    <Border Grid.Column="0" Background="{StaticResource ViBarBrush}"
                                             CornerRadius="12"/>
                                 </Grid>
                             </Grid>
