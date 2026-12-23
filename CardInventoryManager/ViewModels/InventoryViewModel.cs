@@ -358,13 +358,9 @@ public class CardTypeToBrushConverter : System.Windows.Data.IValueConverter
     public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
     {
         var type = value?.ToString() ?? "";
-        return type switch
-        {
-            "vo" => new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xFF, 0xE0, 0xEC)), // ピンク
-            "da" => new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE0, 0xEE, 0xFF)), // 青
-            "vi" => new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xFF, 0xF9, 0xE0)), // 黄色
-            _ => new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE8, 0xF5, 0xE9))    // 黄緑 (free等)
-        };
+        // Vo/Da/Vi は属性の背景色 (計算ツールと共通の StatPalette)
+        return GakumasuCalc.StatPalette.BgBrush(type)
+            ?? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xCE, 0xEA, 0xD0)); // 黄緑 (free等)
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)

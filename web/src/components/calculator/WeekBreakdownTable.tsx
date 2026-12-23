@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCalcStore } from '../../stores/calcStore';
 import { trackEvent, trackFunnelStep } from '../../utils/analytics';
 import ResizablePanel from '../ResizablePanel';
+import { STAT_TEXT } from '../../utils/cardDisplay';
 
 export default function WeekBreakdownTable() {
   const [expanded, setExpanded] = useState(false);
@@ -38,9 +39,9 @@ export default function WeekBreakdownTable() {
               <tr>
                 <th className="px-3 py-2 text-left font-semibold text-gray-600 w-12">週</th>
                 <th className="px-3 py-2 text-left font-semibold text-gray-600">行動</th>
-                <th className="px-3 py-2 text-right font-semibold" style={{ color: 'var(--color-vo)' }}>Vo</th>
-                <th className="px-3 py-2 text-right font-semibold" style={{ color: 'var(--color-da)' }}>Da</th>
-                <th className="px-3 py-2 text-right font-semibold" style={{ color: 'var(--color-vi)' }}>Vi</th>
+                <th className="px-3 py-2 text-right font-semibold" style={{ color: STAT_TEXT.vo }}>Vo</th>
+                <th className="px-3 py-2 text-right font-semibold" style={{ color: STAT_TEXT.da }}>Da</th>
+                <th className="px-3 py-2 text-right font-semibold" style={{ color: STAT_TEXT.vi }}>Vi</th>
               </tr>
             </thead>
             <tbody>

@@ -1,11 +1,12 @@
 import { useCalcStore } from '../../stores/calcStore';
 import { useAppStore } from '../../stores/appStore';
 import RecalcIndicator from './RecalcIndicator';
+import { STAT_TEXT, STAT_BG, STAT_BAR } from '../../utils/cardDisplay';
 
 const STAT_CONFIG = [
-  { key: 'vo' as const, label: 'Vocal', color: 'var(--color-vo)', bgColor: 'var(--color-vo-bg)' },
-  { key: 'da' as const, label: 'Dance', color: 'var(--color-da)', bgColor: 'var(--color-da-bg)' },
-  { key: 'vi' as const, label: 'Visual', color: 'var(--color-vi)', bgColor: 'var(--color-vi-bg)' },
+  { key: 'vo' as const, label: 'Vocal' },
+  { key: 'da' as const, label: 'Dance' },
+  { key: 'vi' as const, label: 'Visual' },
 ];
 
 export default function ResultDisplay() {
@@ -39,7 +40,7 @@ export default function ResultDisplay() {
         計算結果
         <RecalcIndicator className="font-normal" />
       </h3>
-      {STAT_CONFIG.map(({ key, label, color, bgColor }) => {
+      {STAT_CONFIG.map(({ key, label }) => {
         const rawValue = final_status[key];
         const cappedValue = cap(rawValue);
         const rawValueBase = resultBase ? resultBase.final_status[key] : rawValue;
@@ -51,26 +52,25 @@ export default function ResultDisplay() {
         const widthBasePercent = Math.min((rawValueBase / statCap) * 100, 100);
         return (
           <div key={key} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:flex-nowrap sm:gap-3">
-            <span className="w-14 text-sm font-bold" style={{ color }}>{label}</span>
+            <span className="w-14 text-sm font-bold" style={{ color: STAT_TEXT[key] }}>{label}</span>
             <div
               className="relative order-last w-full h-7 rounded-full overflow-hidden sm:order-none sm:w-auto sm:flex-1"
-              style={{ backgroundColor: bgColor }}
+              style={{ backgroundColor: STAT_BG[key] }}
             >
-              {/* 合計バー（暗色） — 差分が右端に暗く見える */}
+              {/* 合計バー（文字色） — キャラ補正分が右端に濃く見える */}
               <div
                 className="absolute top-0 left-0 h-full transition-all duration-500 ease-out"
                 style={{
                   width: `${widthPercent}%`,
-                  backgroundColor: color,
-                  filter: 'brightness(0.65)',
+                  backgroundColor: STAT_TEXT[key],
                 }}
               />
-              {/* 補正なしバー（通常色）を上に重ねる */}
+              {/* 補正なしバー（バー色）を上に重ねる */}
               <div
                 className="absolute top-0 left-0 h-full transition-all duration-500 ease-out"
                 style={{
                   width: `${widthBasePercent}%`,
-                  backgroundColor: color,
+                  backgroundColor: STAT_BAR[key],
                 }}
               />
             </div>

@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --color-vo: #ff6b8a;
-  --color-da: #6b9fff;
-  --color-vi: #ffd36b;
-  --color-vo-bg: #ffe0ec;
-  --color-da-bg: #e0eeff;
-  --color-vi-bg: #fff9e0;
-  --color-all-bg: #e8f5e9;
-  /* 白背景でも視認可能なダーク版（テキスト用） */
+  /* 属性色は「文字 / 背景 / バー」の3役だけ。これ以外の濃淡を足さない。
+     コンポーネントからは utils/cardDisplay.ts の STAT_TEXT / STAT_BG / STAT_BAR 経由で使う。
+     デスクトップ版は GakumasuCalc/StatPalette.cs が同じ値を持つ。 */
+  /* 文字 (白・薄い背景の上で読める濃色) */
   --color-vo-text: #c2185b;
   --color-da-text: #1565c0;
   --color-vi-text: #b8860b;
+  /* 背景 (行・バッジ・バーの溝・文字を載せるバーの塗り) */
+  --color-vo-bg: #ffc3d4;
+  --color-da-bg: #c3daff;
+  --color-vi-bg: #fff0c3;
+  /* バー (塗り。上に文字は載せない。文字を載せるバーは 背景 + 文字 の組で塗る) */
+  --color-vo-bar: #ff6b8a;
+  --color-da-bar: #6b9fff;
+  --color-vi-bar: #ffd36b;
+  --color-all-text: #2e7d32;
+  --color-all-bg: #ceead0;
   --color-accent: #5c6bc0;
 }
 

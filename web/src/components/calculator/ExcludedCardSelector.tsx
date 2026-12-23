@@ -1,13 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { useCalcStore } from '../../stores/calcStore';
-
-const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  vo: { bg: 'var(--color-vo-bg)', text: 'var(--color-vo)' },
-  da: { bg: 'var(--color-da-bg)', text: 'var(--color-da)' },
-  vi: { bg: 'var(--color-vi-bg)', text: 'var(--color-vi)' },
-  all: { bg: 'var(--color-all-bg)', text: '#4caf50' },
-};
+import { TYPE_BG, TYPE_TEXT } from '../../utils/cardDisplay';
 
 const TYPE_LABELS: Record<string, string> = {
   vo: 'Vo',
@@ -72,7 +66,8 @@ export default function ExcludedCardSelector() {
         {isOpen && filteredCards.length > 0 && (
           <div className="absolute z-10 w-full max-w-sm mt-1 bg-white border border-gray-200 rounded shadow-lg max-h-48 overflow-y-auto">
             {filteredCards.slice(0, 50).map((card) => {
-              const typeStyle = TYPE_COLORS[card.type] ?? TYPE_COLORS['all'];
+              const typeBg = TYPE_BG[card.type] ?? TYPE_BG.all;
+              const typeText = TYPE_TEXT[card.type] ?? TYPE_TEXT.all;
               return (
                 <button
                   key={card.id}
@@ -86,7 +81,7 @@ export default function ExcludedCardSelector() {
                 >
                   <span
                     className="text-xs font-bold px-1 py-0.5 rounded"
-                    style={{ backgroundColor: typeStyle.bg, color: typeStyle.text }}
+                    style={{ backgroundColor: typeBg, color: typeText }}
                   >
                     {TYPE_LABELS[card.type] ?? card.type}
                   </span>
@@ -103,7 +98,8 @@ export default function ExcludedCardSelector() {
       {selectedCards.length > 0 && (
         <div className="space-y-1">
           {selectedCards.map((card) => {
-            const typeStyle = TYPE_COLORS[card.type] ?? TYPE_COLORS['all'];
+            const typeBg = TYPE_BG[card.type] ?? TYPE_BG.all;
+            const typeText = TYPE_TEXT[card.type] ?? TYPE_TEXT.all;
             return (
               <div
                 key={card.id}
@@ -111,7 +107,7 @@ export default function ExcludedCardSelector() {
               >
                 <span
                   className="text-xs font-bold px-1 py-0.5 rounded"
-                  style={{ backgroundColor: typeStyle.bg, color: typeStyle.text }}
+                  style={{ backgroundColor: typeBg, color: typeText }}
                 >
                   {TYPE_LABELS[card.type] ?? card.type}
                 </span>

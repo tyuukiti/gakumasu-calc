@@ -6,16 +6,11 @@ import type { WeekSchedule } from '../../types/models';
 import ResizablePanel from '../ResizablePanel';
 import Accordion from '../Accordion';
 import { hifDayLabel } from './hifDayLabel';
+import { STAT_TEXT } from '../../utils/cardDisplay';
 
 type Stat = 'vo' | 'da' | 'vi';
 const STATS: Stat[] = ['vo', 'da', 'vi'];
 const STAT_LABEL: Record<Stat, string> = { vo: 'Vo', da: 'Da', vi: 'Vi' };
-/** 白背景でも視認できるダーク版カラー (テキスト用) */
-const STAT_COLOR: Record<Stat, string> = {
-  vo: 'var(--color-vo-text)',
-  da: 'var(--color-da-text)',
-  vi: 'var(--color-vi-text)',
-};
 
 const ACTION_LABEL: Record<string, string> = {
   outing: 'お出かけ',
@@ -148,7 +143,7 @@ function ExamChoice({ week }: { week: WeekSchedule }) {
         <>
           {STATS.map((s) => (
             <label key={s} className="flex items-center gap-1 text-gray-600">
-              <span style={{ color: STAT_COLOR[s] }}>{STAT_LABEL[s]}</span>
+              <span style={{ color: STAT_TEXT[s] }}>{STAT_LABEL[s]}</span>
               <input
                 type="number"
                 min={0}
@@ -211,9 +206,9 @@ function PublicLessonChoice({
         ))}
       </select>
       <span className="text-gray-500">
-        <span style={{ color: STAT_COLOR[mainStat] }}>{STAT_LABEL[mainStat]}+{mainValue}</span>
+        <span style={{ color: STAT_TEXT[mainStat] }}>{STAT_LABEL[mainStat]}+{mainValue}</span>
         {' / '}
-        <span style={{ color: STAT_COLOR[subStat] }}>{STAT_LABEL[subStat]}+{subValue}</span>
+        <span style={{ color: STAT_TEXT[subStat] }}>{STAT_LABEL[subStat]}+{subValue}</span>
       </span>
     </div>
   );

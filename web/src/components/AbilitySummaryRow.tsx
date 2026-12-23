@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import type { AbilitySummaryEntry } from '../types/results';
-
-// 明色のバッジ用 (--color-vo 等) はアンバー背景上で視認性が悪い (特に Vi の黄色)。
-// テキスト用の濃色 (--color-*-text) を使う (アプリ他箇所のステータス文字と同じ方針)。
-const STAT_COLORS: Record<string, string> = {
-  vo: 'var(--color-vo-text)',
-  da: 'var(--color-da-text)',
-  vi: 'var(--color-vi-text)',
-  all: '#2e7d32',
-};
+import { TYPE_TEXT } from '../utils/cardDisplay';
 
 const STAT_LABELS: Record<string, string> = {
   vo: 'Vo',
@@ -46,7 +38,7 @@ export default function AbilitySummaryRow({ entries }: { entries: AbilitySummary
       {expanded && (
         <div className="px-3 pb-2 text-xs space-y-1">
           {entries.map((e, i) => {
-            const color = STAT_COLORS[e.stat] ?? STAT_COLORS.all;
+            const color = TYPE_TEXT[e.stat] ?? TYPE_TEXT.all;
             const label = STAT_LABELS[e.stat] ?? e.stat;
             // 行動を取っていない (×0回) 項目は寄与0なので合計を控えめに表示
             const totalColor = e.total === 0 ? '#9ca3af' : color;

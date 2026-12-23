@@ -1,14 +1,10 @@
 import { useMemo } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { useCalcStore, computeNiaAuditionGain } from '../../stores/calcStore';
+import { STAT_TEXT } from '../../utils/cardDisplay';
 
 type Stat = 'vo' | 'da' | 'vi';
 const STAT_LABEL: Record<Stat, string> = { vo: 'Vo', da: 'Da', vi: 'Vi' };
-const STAT_COLOR: Record<Stat, string> = {
-  vo: 'var(--color-vo-text)',
-  da: 'var(--color-da-text)',
-  vi: 'var(--color-vi-text)',
-};
 
 /**
  * N.I.Aオーディション獲得パラメータの設定UI。
@@ -73,7 +69,7 @@ export default function NiaAuditionConfig({ planId }: { planId: string }) {
               {gain ? (
                 <span className="text-xs ml-auto flex gap-2">
                   {(['vo', 'da', 'vi'] as Stat[]).map((s) => (
-                    <span key={s} style={{ color: STAT_COLOR[s] }}>
+                    <span key={s} style={{ color: STAT_TEXT[s] }}>
                       {STAT_LABEL[s]}+{gain[s]}
                     </span>
                   ))}

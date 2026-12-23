@@ -14,10 +14,10 @@ public partial class HifTabContent : UserControl
     private bool _examDragging;
     private ViewModels.HifViewModel? _subscribedVm;
 
-    /// <summary>属性キーと、対応するセグメント色ブラシのリソースキー (Vo→Da→Vi 順)。</summary>
-    private static readonly (string Key, string BrushKey, string Label)[] ExamStats =
+    /// <summary>属性キーと表示ラベル (Vo→Da→Vi 順)。セグメントは StatPalette の背景色で塗り、文字色を載せる。</summary>
+    private static readonly (string Key, string Label)[] ExamStats =
     {
-        ("vo", "VoBrush", "Vo"), ("da", "DaBrush", "Da"), ("vi", "ViBrush", "Vi"),
+        ("vo", "Vo"), ("da", "Da"), ("vi", "Vi"),
     };
 
     /// <summary>動的生成した「有効属性カラム」(比率算出・ドラッグ中ラベル更新に使用)。</summary>
@@ -75,7 +75,7 @@ public partial class HifTabContent : UserControl
             var label = new TextBlock
             {
                 Text = $"{s.Label} {ratios[s.Key]}%",
-                Foreground = Brushes.White,
+                Foreground = StatPalette.TextBrush(s.Key),
                 FontSize = 11,
                 FontWeight = FontWeights.Bold,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -83,7 +83,7 @@ public partial class HifTabContent : UserControl
             };
             var border = new Border
             {
-                Background = (Brush)FindResource(s.BrushKey),
+                Background = StatPalette.BgBrush(s.Key),
                 CornerRadius = SegmentCorner(n, active.Count),
                 Child = label,
             };

@@ -1,13 +1,9 @@
 import { useCalcStore } from '../../stores/calcStore';
+import { STAT_TEXT } from '../../utils/cardDisplay';
 
 type Stat = 'vo' | 'da' | 'vi';
 const STATS: Stat[] = ['vo', 'da', 'vi'];
 const STAT_LABEL: Record<Stat, string> = { vo: 'Vo', da: 'Da', vi: 'Vi' };
-const STAT_COLOR_VAR: Record<Stat, string> = {
-  vo: 'var(--color-vo-text)',
-  da: 'var(--color-da-text)',
-  vi: 'var(--color-vi-text)',
-};
 
 /**
  * 日程方式 (初レジェンド / NIA) の一括設定。
@@ -39,7 +35,7 @@ export default function ScheduleBulkSettings({ planId }: { planId: string }) {
               onChange={(e) => setLessonStat(e.target.value as Stat)}
             >
               {STATS.map((s) => (
-                <option key={s} value={s} style={{ color: STAT_COLOR_VAR[s] }}>{STAT_LABEL[s]}</option>
+                <option key={s} value={s} style={{ color: STAT_TEXT[s] }}>{STAT_LABEL[s]}</option>
               ))}
             </select>
           </label>
@@ -65,7 +61,7 @@ export default function ScheduleBulkSettings({ planId }: { planId: string }) {
               onChange={(e) => setClassStat(e.target.value as Stat)}
             >
               {STATS.map((s) => (
-                <option key={s} value={s} style={{ color: STAT_COLOR_VAR[s] }}>{STAT_LABEL[s]}</option>
+                <option key={s} value={s} style={{ color: STAT_TEXT[s] }}>{STAT_LABEL[s]}</option>
               ))}
             </select>
           </label>
