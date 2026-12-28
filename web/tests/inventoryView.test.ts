@@ -10,6 +10,7 @@ import {
   cardStateChangeEvent,
   filterInventoryCards,
   sortInventoryCards,
+  uncapSortRank,
 } from '../src/services/inventoryView';
 import type { CardInventoryEntry, InventoryEntryState } from '../src/types/inventory';
 import { loadAllCards } from './helpers/loadRealData';
@@ -142,5 +143,44 @@ describe('filterInventoryCards / sortInventoryCards (実データ)', () => {
     const copy = [...cards];
     sortInventoryCards(cards, entryMap, 'uncap', true);
     expect(cards).toEqual(copy);
+  });
+});
+
+describe('上限解放数の並びは帯の表示どおり (実データ)', () => {
+  // 同じレアリティの 6 枚。ID の降順に並べ、同順位のときの並び (ID 降順) を固定する
+  const ssr = loadAllCards()
+    .filter((c) => c.rarity === 'SSR')
+    .slice(0, 6)
+    .sort((a, b) => (a.id < b.id ? 1 : -1));
+  const [unownedCard, owned0, unknownCard, owned4, noEntryCard, owned2] = ssr.map((c) => c.id);
+  // 未確認・未所持のエントリも凸数 4 を保持している (新規エントリの既定値)
+  const entryMap = new Map<string, CardInventoryEntry>([
+    [unownedCard, entry(unownedCard, false, 4, true)],
+    [owned0, entry(owned0, true, 0, true)],
+    [unknownCard, entry(unknownCard, false, 4, false)],
+    [owned4, entry(owned4, true, 4, true)],
+    [owned2, entry(owned2, true, 2, true)],
+  ]);
+  const expected = [owned4, owned2, owned0, unknownCard, noEntryCard, unownedCard];
+
+  it('uncapSortRank: 所持は凸数、未確認はその後ろ、未所持は最後', () => {
+    expect(uncapSortRank(entry('a', true, 4, true))).toBe(4);
+    expect(uncapSortRank(entry('a', true, 0, true))).toBe(0);
+    expect(uncapSortRank(entry('a', false, 4, false))).toBe(-1);
+    expect(uncapSortRank(undefined)).toBe(-1);
+    expect(uncapSortRank(entry('a', false, 4, true))).toBe(-2);
+  });
+  it('上限解放数順: 所持 4→0 → 未確認 → 未所持 (4凸の所持カードの間に未確認・未所持が混ざらない)', () => {
+    const sorted = sortInventoryCards(ssr, entryMap, 'uncap', false).map((c) => c.id);
+    expect(sorted).toEqual(expected);
+  });
+  it('レアリティ順: 同じレアリティの中は上限解放数順と同じ並び', () => {
+    const sorted = sortInventoryCards(ssr, entryMap, 'rarity', false).map((c) => c.id);
+    expect(sorted).toEqual(expected);
+  });
+  it('デフォルト順は所持状態・凸数に左右されない', () => {
+    const sorted = sortInventoryCards(ssr, entryMap, 'default', false).map((c) => c.id);
+    const noInventory = sortInventoryCards(ssr, new Map(), 'default', false).map((c) => c.id);
+    expect(sorted).toEqual(noInventory);
   });
 });

@@ -113,29 +113,36 @@ export default function HifDeckCardList() {
                   )}
                 </span>
 
-                {/* 所持の申告帯と除外ボタン (必須カードを除く)。狭幅では最下行にまとめ、高さを揃える。帯は共有表示中は出さない */}
-                {!cs.is_required && (
+                {/* 所持の申告帯と除外ボタン。狭幅では最下行にまとめ、高さを揃える。帯は共有表示中は出さない。必須カードは帯だけ出す (除外はできない) */}
+                {(canDeclare || !cs.is_required) && (
                   <div className="order-last w-full flex items-center justify-end gap-2 sm:order-none sm:w-auto">
                     {canDeclare && (
                       <DeckCardOwnershipBand cs={cs} mode="hif" onAfterChange={executeCalculate} />
                     )}
-                    <button
-                      type="button"
-                      title="このカードを除外して再計算"
-                      className="h-8 px-2.5 text-xs font-semibold rounded-md border border-red-200 text-red-500 hover:bg-red-50 cursor-pointer shrink-0 sm:h-7"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        trackEvent('deck_card_excluded', {
-                          card_id: cs.card.id,
-                          card_name: cs.card.name,
-                        mode: 'hif',
-                        });
-                        addExcludedCard(cs.card.id);
-                        executeCalculate();
-                      }}
-                    >
-                      除外
-                    </button>
+                    {cs.is_required ? (
+                      // 帯の位置を他の行と揃えるため、除外ボタンの幅だけ空ける
+                      <span aria-hidden="true" className="invisible h-8 px-2.5 text-xs font-semibold border shrink-0 sm:h-7">
+                        除外
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        title="このカードを除外して再計算"
+                        className="h-8 px-2.5 text-xs font-semibold rounded-md border border-red-200 text-red-500 hover:bg-red-50 cursor-pointer shrink-0 sm:h-7"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          trackEvent('deck_card_excluded', {
+                            card_id: cs.card.id,
+                            card_name: cs.card.name,
+                          mode: 'hif',
+                          });
+                          addExcludedCard(cs.card.id);
+                          executeCalculate();
+                        }}
+                      >
+                        除外
+                      </button>
+                    )}
                   </div>
                 )}
 

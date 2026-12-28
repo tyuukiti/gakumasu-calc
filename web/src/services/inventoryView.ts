@@ -123,6 +123,17 @@ export function cardIdNumber(id: string): number {
   return m ? parseInt(m[1], 10) : 0;
 }
 
+/**
+ * 並び替えに使う凸数の順位 (大きいほど前)。帯の表示どおりに並べる: 所持は凸数 (4→0)、
+ * その後ろに未確認、最後に未所持。未確認・未所持のエントリも uncap (既定 4) を保持しているが、
+ * 帯には出ない値なので並び順には使わない (使うと 4凸の所持カードの間に混ざる)
+ */
+export function uncapSortRank(entry: CardInventoryEntry | undefined): number {
+  const state = getEntryState(entry);
+  if (state === 'owned') return entry!.uncap;
+  return state === 'unknown' ? -1 : -2;
+}
+
 export interface InventoryFilterOptions {
   text: string;
   rarity: string;
@@ -158,8 +169,8 @@ export function sortInventoryCards(
     }
     const ra = RARITY_ORDER[a.rarity] ?? 3;
     const rb = RARITY_ORDER[b.rarity] ?? 3;
-    const ua = entryMap.get(a.id)?.uncap ?? 4;
-    const ub = entryMap.get(b.id)?.uncap ?? 4;
+    const ua = uncapSortRank(entryMap.get(a.id));
+    const ub = uncapSortRank(entryMap.get(b.id));
     if (sortMode === 'uncap') {
       if (ua !== ub) return ub - ua;
       if (ra !== rb) return ra - rb;
