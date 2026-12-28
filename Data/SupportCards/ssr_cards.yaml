@@ -3878,3 +3878,90 @@ support_cards:
     stat: vi
     values: [50, 75, 75, 75, 100]
     value_type: event_param_boost
+- id: SP_SSR_0121
+  name: 我々に不可能はないッ！
+  rarity: SSR
+  type: vo
+  plan: logic
+  tag: produce_item
+  effects:
+  - trigger: equip
+    stat: vo
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: vo
+    values: [52, 55, 59, 62, 65]
+    value_type: flat
+  - trigger: equip
+    stat: vo
+    values: [14, 14, 21, 21, 21]
+    value_type: sp_rate
+  - trigger: vo_sp_end
+    stat: vo
+    values: [9, 9, 9, 9, 13]
+    value_type: flat
+  - trigger: class_end
+    stat: vo
+    values: [4, 4, 4, 5, 5]
+    value_type: flat
+  - trigger: motivation_acquire
+    stat: vo
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    max_count: 2
+    condition: vo>=700
+    description: 極秘ミッションメモ (やる気効果のスキルカード獲得時・ボーカル700以上・プロデュース中2回)
+    source: item
+  - trigger: equip
+    stat: vo
+    values: [50, 75, 75, 75, 100]
+    value_type: event_param_boost
+- id: SP_SSR_0122
+  name: いたずらチャンス♪
+  rarity: SSR
+  type: da
+  plan: logic
+  tag: produce_item
+  effects:
+  - trigger: equip
+    stat: da
+    values: [20, 20, 20, 20, 20]
+    value_type: flat
+    event_param: true
+  - trigger: equip
+    stat: da
+    values: [6.5, 7, 7.5, 8, 8.5]
+    value_type: para_bonus
+  - trigger: da_sp_end
+    stat: da
+    values: [13, 13, 17, 17, 17]
+    value_type: flat
+  - trigger: skill_delete
+    stat: da
+    values: [15, 15, 15, 20, 20]
+    value_type: flat
+    max_count: 4
+  - trigger: motivation_acquire
+    stat: da
+    values: [3, 3, 3, 3, 4]
+    value_type: flat
+  - trigger: da_sp_end
+    stat: da
+    values: [35, 35, 35, 35, 35]
+    value_type: flat
+    max_count: 2
+    description: 好き放題アレンジ♪ (ダンスSPレッスン終了時・Pポイント200以上・プロデュース中2回)
+    source: item
+  - trigger: equip
+    stat: da
+    values: [2, 2, 2, 2, 2]
+    value_type: trigger_count_bonus
+    trigger_target: skill_delete
+    description: 好き放題アレンジ♪ (ダンスSPレッスン終了時にスキルカード削除・プロデュース中2回)
+    source: item
+  - trigger: equip
+    stat: da
+    values: [50, 75, 75, 75, 100]
+    value_type: event_param_boost
